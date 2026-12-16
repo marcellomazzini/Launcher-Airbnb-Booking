@@ -1,0 +1,204 @@
+package br.signage.welcome
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.webkit.MimeTypeMap
+import fi.iki.elonen.NanoHTTPD
+import fi.iki.elonen.NanoHTTPD.IHTTPSession
+import fi.iki.elonen.NanoHTTPD.Method
+import fi.iki.elonen.NanoHTTPD.Response
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileInputStream
+
+class Server(private val ctx: Context) : NanoHTTPD(8080) {
+    private val media = File(ctx.filesDir, "media").also { it.mkdirs() }
+    private val cfgFile = File(ctx.filesDir, "config.json")
+    private val pinFile = File(ctx.filesDir, "pin.txt")
+    private val tokens = HashSet<String>()
+    private var fails = 0
+    private var lockUntil = 0L
+
+    private fun hash(p: String): String = java.security.MessageDigest.getInstance("SHA-256")
+        .digest(("ws:$p").toByteArray()).joinToString("") { "%02x".format(it) }
+
+    private fun pinSet() = pinFile.exists() && pinFile.readText().isNotBlank()
+
+    // A própria TV (127.0.0.1) não precisa de PIN aqui; o PIN dela é pedido na tela.
+    private fun authed(s: IHTTPSession): Boolean {
+        if (!pinSet()) return true
+        val ip = s.remoteIpAddress ?: ""
+        if (ip == "127.0.0.1" || ip == "::1" || ip == "0:0:0:0:0:0:0:1") return true
+        val t = s.headers["x-token"] ?: return false
+        return synchronized(tokens) { tokens.contains(t) }
+    }
+
+    private fun denied(): Response = newFixedLengthResponse(
+        Response.Status.UNAUTHORIZED, "application/json; charset=utf-8", "{\"error\":\"pin\"}")
+
+    private fun body(s: IHTTPSession): JSONObject {
+        val f = HashMap<String, String>()
+        s.parseBody(f)
+        return JSONObject(f["postData"] ?: "{}")
+    }
+
+    private fun login(s: IHTTPSession): Response {
+        val now = System.currentTimeMillis()
+        if (now < lockUntil) return newFixedLengthResponse(
+            Response.Status.FORBIDDEN, "application/json; charset=utf-8", "{\"error\":\"lock\"}")
+        val pin = body(s).optString("pin")
+        if (!pinSet() || hash(pin) == pinFile.readText().trim()) {
+            fails = 0
+            val t = java.util.UUID.randomUUID().toString()
+            synchronized(tokens) { tokens.add(t) }
+            return json(JSONObject().put("token", t).toString())
+        }
+        fails++
+        if (fails >= 5) { fails = 0; lockUntil = now + 30_000 }
+        return denied()
+    }
+
+    private fun setPin(s: IHTTPSession): Response {
+        val pin = body(s).optString("pin")
+        if (pin.isEmpty()) { pinFile.delete(); synchronized(tokens) { tokens.clear() } }
+        else if (Regex("\\d{4}").matches(pin)) pinFile.writeText(hash(pin))
+        else return newFixedLengthResponse(Response.Status.BAD_REQUEST, "application/json", "{\"error\":\"4 numeros\"}")
+        return json("{\"ok\":true}")
+    }
+
+    private fun page(name: String): Response = newFixedLengthResponse(
+        Response.Status.OK, "text/html; charset=utf-8",
+        ctx.assets.open(name).bufferedReader().readText()
+    ).apply { addHeader("Cache-Control", "no-store") }
+
+    private fun script(name: String): Response = newFixedLengthResponse(
+        Response.Status.OK, "application/javascript; charset=utf-8",
+        ctx.assets.open(name).bufferedReader().readText()
+    ).apply { addHeader("Cache-Control", "max-age=86400") }
+
+    private fun json(s: String): Response = newFixedLengthResponse(
+        Response.Status.OK, "application/json; charset=utf-8", s
+    ).apply { addHeader("Cache-Control", "no-store") }
+
+    private fun notFound(): Response =
+        newFixedLengthResponse(Response.Status.NOT_FOUND, "text/plain", "404")
+
+    override fun serve(session: IHTTPSession): Response {
+        val uri = session.uri
+        return try {
+            when {
+                uri == "/tv" -> page("tv.html")
+                uri == "/" || uri == "/panel" -> page("panel.html")
+                uri == "/api/status" ->
+                    json(JSONObject().put("pinSet", pinSet()).put("auth", authed(session)).toString())
+                uri == "/api/login" && session.method == Method.POST -> login(session)
+                uri == "/api/pin" && session.method == Method.POST ->
+                    if (authed(session)) setPin(session) else denied()
+                uri == "/api/config" && session.method == Method.GET ->
+                    if (authed(session)) json(if (cfgFile.exists()) cfgFile.readText() else "{}") else denied()
+                uri == "/api/config" && session.method == Method.POST ->
+                    if (authed(session)) saveConfig(session) else denied()
+                uri == "/api/upload" && session.method == Method.POST ->
+                    if (authed(session)) upload(session) else denied()
+                uri == "/qrcode.js" -> script("qrcode.js")
+                uri == "/api/default" && session.method == Method.POST && !authed(session) -> denied()
+                uri == "/api/default" && session.method == Method.POST -> {
+                    session.parseBody(HashMap())
+                    when (session.parms["do"]) {
+                        "set" -> Actions.setDefault(ctx)
+                        "factory" -> Actions.factory(ctx)
+                    }
+                    json("{\"ok\":true}")
+                }
+                uri == "/api/apps" -> if (authed(session)) json(apps().toString()) else denied()
+                uri == "/api/appicon" -> appIcon(session.parms["pkg"] ?: "")
+                uri.startsWith("/media/") -> file(uri.removePrefix("/media/"), session.headers["range"])
+                else -> notFound()
+            }
+        } catch (e: Exception) {
+            newFixedLengthResponse(Response.Status.INTERNAL_ERROR, "text/plain", e.toString())
+        }
+    }
+
+    private fun saveConfig(s: IHTTPSession): Response {
+        val f = HashMap<String, String>()
+        s.parseBody(f)
+        val text = f["postData"] ?: "{}"
+        JSONObject(text) // valida
+        cfgFile.writeText(text)
+        // limpa arquivos que não são mais usados (ignora os enviados há menos de 10 min)
+        media.listFiles()?.forEach {
+            if (!text.contains(it.name) && System.currentTimeMillis() - it.lastModified() > 600_000) it.delete()
+        }
+        return json("{\"ok\":true}")
+    }
+
+    private fun upload(s: IHTTPSession): Response {
+        val f = HashMap<String, String>()
+        s.parseBody(f)
+        val tmp = f["file"] ?: return json("{\"error\":\"sem arquivo\"}")
+        val slot = (s.parms["slot"] ?: "file").replace(Regex("[^a-z0-9]"), "")
+        val ext = File(s.parms["file"] ?: "").extension.lowercase().ifEmpty { "bin" }.take(5)
+        val name = "$slot-${System.currentTimeMillis()}.$ext"
+        File(tmp).copyTo(File(media, name), true)
+        return json(JSONObject().put("url", "/media/$name").toString())
+    }
+
+    private fun apps(): JSONArray {
+        val pm = ctx.packageManager
+        val seen = HashSet<String>()
+        val out = JSONArray()
+        for (cat in listOf(Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER)) {
+            val i = Intent(Intent.ACTION_MAIN).addCategory(cat)
+            for (r in pm.queryIntentActivities(i, 0)) {
+                val p = r.activityInfo.packageName
+                if (p != ctx.packageName && seen.add(p)) {
+                    out.put(JSONObject().put("pkg", p).put("name", r.loadLabel(pm).toString()))
+                }
+            }
+        }
+        return out
+    }
+
+    private fun appIcon(pkg: String): Response {
+        val d = ctx.packageManager.getApplicationIcon(pkg)
+        val size = 256
+        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        d.setBounds(0, 0, size, size)
+        d.draw(Canvas(bmp))
+        val o = ByteArrayOutputStream()
+        bmp.compress(Bitmap.CompressFormat.PNG, 100, o)
+        val bytes = o.toByteArray()
+        return newFixedLengthResponse(Response.Status.OK, "image/png", bytes.inputStream(), bytes.size.toLong())
+            .apply { addHeader("Cache-Control", "max-age=3600") }
+    }
+
+    private fun file(n: String, range: String?): Response {
+        val f = File(media, File(n).name)
+        if (!f.exists()) return notFound()
+        val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(f.extension.lowercase())
+            ?: "application/octet-stream"
+        val len = f.length()
+        if (range != null && range.startsWith("bytes=")) {
+            val p = range.removePrefix("bytes=").split("-")
+            val start = p[0].toLongOrNull() ?: 0L
+            val end = (p.getOrNull(1)?.toLongOrNull() ?: (len - 1)).coerceAtMost(len - 1)
+            if (start > end) return newFixedLengthResponse(
+                Response.Status.RANGE_NOT_SATISFIABLE, "text/plain", ""
+            ).apply { addHeader("Content-Range", "bytes */$len") }
+            val fis = java.io.BufferedInputStream(FileInputStream(f), 262144)
+            fis.skip(start)
+            return newFixedLengthResponse(Response.Status.PARTIAL_CONTENT, mime, fis, end - start + 1)
+                .apply {
+                    addHeader("Content-Range", "bytes $start-$end/$len")
+                    addHeader("Accept-Ranges", "bytes")
+                }
+        }
+        return newFixedLengthResponse(Response.Status.OK, mime, java.io.BufferedInputStream(FileInputStream(f), 262144), len)
+            .apply { addHeader("Accept-Ranges", "bytes") }
+    }
+}
