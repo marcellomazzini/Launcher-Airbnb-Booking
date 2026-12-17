@@ -1,0 +1,90 @@
+{
+ "contacts": [
+  {
+   "n": "Fechadura Eletrônica",
+   "f": "contacts/fechadura.png"
+  },
+  {
+   "n": "Portaria",
+   "f": "contacts/portaria.png"
+  },
+  {
+   "n": "Telefone",
+   "f": "contacts/telefone.png"
+  },
+  {
+   "n": "WhatsApp",
+   "f": "contacts/whatsapp.png"
+  },
+  {
+   "n": "Wi-Fi",
+   "f": "contacts/wifi.png"
+  }
+ ],
+ "apps": [
+  {
+   "n": "Disney+",
+   "f": "apps/disney-plus.png"
+  },
+  {
+   "n": "Downloader",
+   "f": "apps/downloader.png"
+  },
+  {
+   "n": "Globoplay",
+   "f": "apps/globo-play.png"
+  },
+  {
+   "n": "LocalSend",
+   "f": "apps/local-send.png"
+  },
+  {
+   "n": "Netflix",
+   "f": "apps/netflix.png"
+  },
+  {
+   "n": "Nuvio",
+   "f": "apps/nuvio.png"
+  },
+  {
+   "n": "Pluto TV",
+   "f": "apps/pluto-tv.png"
+  },
+  {
+   "n": "Prime Video",
+   "f": "apps/primevideo.png"
+  },
+  {
+   "n": "RetroArch",
+   "f": "apps/retro-arch.png"
+  },
+  {
+   "n": "SaimoTV",
+   "f": "apps/saimotv.png"
+  },
+  {
+   "n": "SmartTube",
+   "f": "apps/smart-tube.png"
+  },
+  {
+   "n": "Spotify",
+   "f": "apps/spotify.png"
+  },
+  {
+   "n": "TuneIn",
+   "f": "apps/tune-in.png"
+  },
+  {
+   "n": "TV ao Vivo",
+   "f": "apps/tv-ao-vivo.png"
+  },
+  {
+   "n": "UniTV",
+   "f": "apps/unitv.png"
+  },
+  {
+   "n": "YouTube",
+   "f": "apps/youtube.png"
+  }
+ ]
+}
