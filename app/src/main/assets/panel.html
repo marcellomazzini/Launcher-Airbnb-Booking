@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel da TV</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0 auto;background:#f4f1ee;color:#1f1a1a;font-family:system-ui,-apple-system,Roboto,sans-serif;padding:20px;max-width:520px;overflow-x:hidden}
+h1{font-size:22px;margin:0 0 14px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0}
+.hint{font-size:13px;color:#5c534e;margin-top:10px;line-height:1.4}
+.hint a{color:#1d4ed8}
+.warn{font-size:13px;color:#8a4b00;background:#fff4e0;border-radius:8px;padding:8px 10px;margin-top:10px;display:none}
+label{display:block;font-size:13px;color:#5c534e;margin-top:12px}
+input[type=text],input[type=time],input[type=number],select{display:block;width:100%;min-width:0;max-width:100%;height:48px;margin-top:4px;padding:0 12px;border:1px solid #b9afa8;border-radius:10px;font-size:16px;background:#fff;color:#1f1a1a;-webkit-appearance:none;appearance:none}
+input[type=time]{line-height:46px}
+input[type=range]{width:100%;height:32px;margin-top:4px}
+.btn{min-height:48px;padding:0 14px;border:1px solid #b9afa8;border-radius:10px;background:#faf8f6;color:#1f1a1a;font-size:15px;font-weight:600}
+.btn.full{width:100%;margin-top:12px}
+.btn.red{color:#b3261e}
+.r{display:flex;margin-top:4px}
+.r input,.r select{flex:1;min-width:0;margin-top:0}
+.r .btn{width:104px;margin-left:8px;flex:none}
+.two{display:flex}
+.two>div{flex:1;min-width:0}
+.two>div+div{margin-left:10px}
+.seg{display:flex;margin-top:12px}
+.seg button{flex:1;min-height:48px;border:1px solid #b9afa8;background:#faf8f6;color:#1f1a1a;font-size:14px;font-weight:600}
+.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0}
+.seg button.on{background:#1f1a1a;color:#fff}
+.pv{margin-top:12px;height:96px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#5c534e;background:repeating-conic-gradient(#e6e1dc 0 25%,#f7f4f1 0 50%) 0 0/16px 16px}
+.pv img{max-width:100%;max-height:100%;object-fit:contain}
+#thumbs{display:flex;flex-wrap:wrap;margin-top:12px}
+.th{width:calc(33.333% - 8px);margin:0 12px 12px 0;text-align:center;font-size:12px}
+.th:nth-child(3n){margin-right:0}
+.th .im{position:relative;height:80px;border-radius:10px;background:#34456a;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff}
+.th img{width:100%;height:100%;object-fit:cover}
+.th .tag{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:2px 6px;border-radius:6px}
+.th button{margin-top:4px;border:0;background:none;color:#b3261e;font-size:13px;min-height:32px}
+#focus{display:none}
+.fp{text-align:center;margin-top:12px}
+.fpi{position:relative;display:inline-block;line-height:0;border-radius:10px;overflow:hidden;max-width:100%}
+.fpi img{display:block;max-width:100%;max-height:300px}
+#dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.6);pointer-events:none}
+.tvp{position:relative;width:100%;padding-top:56.25%;margin-top:10px;border-radius:8px;overflow:hidden;background:#000}
+.tvp img{position:absolute;left:0;top:0;width:100%;height:100%}
+#lock{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:#f4f1ee;padding:20px;z-index:9}
+#lock .card{max-width:420px;margin:60px auto 0}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.mh span{font-size:13px;color:#5c534e}
+.mh div{display:flex}
+.mb{width:44px;height:44px;margin-left:6px;padding:0;border:1px solid #b9afa8;border-radius:10px;background:#faf8f6;display:flex;align-items:center;justify-content:center}
+.mb:disabled{opacity:.35}
+.ar{display:flex;margin-top:4px}
+#msg{position:sticky;bottom:0;text-align:center;font-size:14px;padding:10px 0;min-height:20px;background:#f4f1ee;color:#5c534e}
+.tgbox{margin-top:20px;padding-top:16px;border-top:1px solid #e6e1dc}
+.sw{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-size:15px;font-weight:700;color:#1f1a1a;margin-top:0}
+.swb{position:relative;display:block;width:52px;height:30px;flex:none}
+.swb input{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;opacity:0;z-index:2}
+.swb .tr{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:15px;background:#b9afa8}
+.swb .kn{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:12px;background:#fff;transition:left .15s}
+.swb input:checked~.tr{background:#1d5a2c}
+.swb input:checked~.kn{left:25px}
+.tgw{font-size:13px;color:#8a4b00;background:#fff4e0;border-radius:8px;padding:8px 10px;margin-top:10px}
+.seg{display:flex;margin-top:8px;padding:4px;border-radius:12px;background:#ece7e2}.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:#5c534e;font-size:15px;font-weight:600}.seg button.on{background:#1d5a2c;color:#fff;font-weight:700}
+#ver{text-align:center;font-size:12px;color:#5c534e;padding:4px 0 16px}
+</style></head><body>
+<h1>Painel da TV</h1>
+<div id="lock"><div class="card"><h2>Área do Anfitrião</h2><div class="hint">Digite o PIN para continuar.</div><label for="lpin">PIN</label><input id="lpin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" style="display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border:1px solid #b9afa8;border-radius:10px;font-size:16px"><button type="button" class="btn full" id="lgo">Entrar</button><button type="button" class="btn full" id="lforgot" style="display:none">Esqueci o PIN (enviar pelo Telegram)</button><div id="lmsg" role="alert" style="font-size:14px;color:#b3261e;margin-top:10px;min-height:20px"></div></div></div>
+<div id="app"></div>
+<div id="msg" role="status"></div><div id="ver">Versão 1.0</div>
+<script>
+const D={city:'',guest:'',checkin:'14:00',checkout:'12:00',logo:'',wallMode:'image',wall:[],wallThumb:'',wallFit:'cover',wallPosX:50,wallPosY:50,brand:'',wallDim:40,wallBlur:0,wallSecs:10,youtube:'',news:[],newsSpeed:'mid',
+ qrs:[{},{},{},{},{}],apps:[{},{},{},{},{},{}],contacts:[{},{},{},{}]};
+let PINSET=false,TGSET=false,TGCFG=false,C={},APPS=[],TOK=(function(){try{return sessionStorage.getItem('tok')||''}catch(e){return ''}})();
+function api(u,o){o=o||{};o.headers=Object.assign({},o.headers||{},TOK?{'X-Token':TOK}:{});return fetch(u,o).then(r=>{if(r.status===401){showLock();throw new Error('pin')}return r})}
+function showLock(){$('#lforgot').style.display=TGSET?'block':'none';$('#lock').style.display='block';$('#lpin').value='';$('#lpin').focus()}
+const MV=(k,i,n,l)=>'<div class="mh"><span>'+l+'</span><div><button type="button" class="mb" data-mv="'+k+':'+i+':-1" aria-label="Subir '+l+'"'+(i===0?' disabled':'')+'><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1f1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" class="mb" data-mv="'+k+':'+i+':1" aria-label="Descer '+l+'"'+(i===n-1?' disabled':'')+'><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1f1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div></div>';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get=p=>p.split('.').reduce((o,k)=>o&&o[k],C);
+const set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],C)[l]=v};
+const card=(t,b,h)=>'<div class="card"><h2>'+t+'</h2>'+(h?'<div class="hint">'+h+'</div>':'')+b+'</div>';
+const fld=(l,id,p,ph,type)=>'<label for="'+id+'">'+l+'</label><input id="'+id+'" type="'+(type||'text')+'" data-p="'+p+'" value="'+esc(get(p))+'" placeholder="'+(ph||'')+'">';
+const upb=(t,p,slot,acc,cls)=>'<button type="button" class="btn '+(cls||'')+'" data-up="'+p+'" data-slot="'+slot+'" data-acc="'+acc+'">'+t+'</button>';
+const row=(l,id,p,ph,btn)=>'<label for="'+id+'">'+l+'</label><div class="r"><input id="'+id+'" type="text" data-p="'+p+'" value="'+esc(get(p))+'" placeholder="'+ph+'">'+btn+'</div>';
+const isVid=u=>/\.(mp4|webm|mov|mkv|m4v)$/i.test(u||'');
+
+function build(){
+  let h='';
+  h+=card('Segurança do anfitrião',
+    '<label for="pin1">Novo PIN (4 números)</label><input id="pin1" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">'+
+    '<label for="pin2">Confirmar PIN</label><input id="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">'+
+    (PINSET?'<button type="button" class="btn full red" id="rmpin">Remover PIN</button>':'')+
+    '<div class="tgbox"><div style="font-size:15px;font-weight:700;color:#1f1a1a">Recuperar PIN pelo Telegram</div>'+
+    '<div class="hint" style="margin-top:4px">Sempre ativo. Se esquecer o PIN, o botão "Esqueci o PIN" na TV envia esta mensagem para o seu Telegram: <b>Lembrete da senha da Tela de Boas Vindas da TV é: 0007</b> (um PIN novo, que você pode trocar aqui no painel). A TV precisa de internet.</div>'+
+    '<label for="tgt">Token do bot</label><input id="tgt" type="text" autocomplete="off" placeholder="'+(TGCFG?'Token salvo (cole outro para trocar)':'Cole o token do @BotFather')+'">'+
+    '<label for="tgc">Seu Telegram (Chat ID)</label><input id="tgc" type="text" inputmode="numeric" autocomplete="off" placeholder="'+(TGCFG?'Salvo (digite outro para trocar)':'Número que o @userinfobot mostra')+'">'+
+    '<div class="hint" style="margin-top:6px">O bot só consegue enviar para o número do chat. Para descobrir o seu, mande uma mensagem ao @userinfobot. Passo a passo no README.</div>'+
+    '<button type="button" class="btn full" id="tgtest">Salvar e testar Telegram</button><div id="tgmsg" role="status" style="font-size:13px;margin-top:8px;min-height:18px"></div></div>',
+    'O PIN protege apenas as alterações do launcher (botão de ajustes na TV e este painel). Wi-Fi e Configurações do Android continuam livres. Para trocar o PIN, digite o novo nos dois campos: ele é gravado assim que ficam iguais. Se esquecer, a TV gera um PIN novo e envia pelo Telegram; depois você pode trocá-lo aqui.');
+  h+=card('Hospedagem',
+    fld('Nome da sua hospedagem','brand','brand','Ex.: Aluguel de Temporada')+upb('Enviar logo','logo','logo','image/*','full')+
+    '<div class="pv"><img data-prev="logo" src="'+esc(C.logo)+'" onerror="this.style.display=\'none\'" onload="this.style.display=\'\'"></div>'+
+    '<button type="button" class="btn full red" id="rmlogo">Remover logo</button>',
+    'O nome aparece na TV quando não há logo. O nome e o logo viram o título e o ícone do app no Android somente ao gerar o APK de novo (veja o README, pasta branding). Envie o logo em PNG com fundo transparente.');
+  h+=card('Hóspede',fld('Nome do Hóspede (opcional)','guest','guest','Ex.: Maria'),'Aparece na TV junto ao "Seja Bem-Vindo(a)". Se deixar em branco o nome fica oculto.');
+  const modes=[['image','Imagem'],['gallery','Galeria'],['video','Vídeo']];
+  h+=card('Papel de parede',
+    '<div class="seg">'+modes.map(m=>'<button type="button" data-mode="'+m[0]+'" class="'+(C.wallMode===m[0]?'on':'')+'">'+m[1]+'</button>').join('')+'</div>'+
+    '<div class="hint">Imagens: Full HD (1920x1080) ou 4K (3840x2160) Vídeos: MP4 (H.264) em 1080p</div>'+
+    '<button type="button" class="btn full" id="wallup">Enviar do celular</button>'+
+    '<div id="vwarn" class="warn"></div><div id="thumbs"></div>'+
+    '<div id="focus"><label>Área da imagem que deve aparecer mais</label><div class="fp"><div class="fpi"><img id="fpimg" alt=""><span id="dot"></span></div></div>'+
+    '<div class="hint">Toque na parte da imagem que você quer destacar. Abaixo a prévia na TV.</div><div class="tvp"><img id="fpprev" alt=""></div></div>'+
+    fld('Link do vídeo no YouTube','yt','youtube','https://youtube.com/watch?v=...')+
+    '<div class="hint">Aparece o vídeo sem som e em HD (1080p).</div>'+
+    '<label for="fit">Ajuste na tela</label><select id="fit" data-p="wallFit"><option value="cover">Preencher</option><option value="contain">Ajustar</option><option value="none">Centralizar</option></select>'+
+    '<label for="dim">Escurecer o fundo</label><input id="dim" type="range" min="0" max="100" data-p="wallDim" value="'+esc(C.wallDim)+'">'+
+    '<label for="blur">Desfocar o fundo</label><input id="blur" type="range" min="0" max="100" data-p="wallBlur" value="'+esc(C.wallBlur||0)+'"><div class="hint">Deslize para a direita para desfocar o papel de parede. Totalmente à esquerda = nítido.</div>'+
+    fld('Segundos por foto (galeria)','secs','wallSecs','','number'));
+  h+=card('Clima',fld('Cidade','city','city','Ex.: Sua cidade'),'Define o clima mostrado na TV. Em branco = clima oculto.');
+  h+=card('Horários','<div class="two"><div><label for="ci">Check-in</label><input id="ci" type="time" data-p="checkin" value="'+esc(C.checkin)+'"></div><div><label for="co">Check-out</label><input id="co" type="time" data-p="checkout" value="'+esc(C.checkout)+'"></div></div>');
+  let q='';for(let i=0;i<5;i++)q+=MV('qrs',i,5,'QR Code '+(i+1))+'<div class="r"><input id="qt'+i+'" type="text" aria-label="Título do QR code '+(i+1)+'" data-p="qrs.'+i+'.title" value="'+esc(get('qrs.'+i+'.title'))+'" placeholder="Título">'+upb('Imagem','qrs.'+i+'.img','qr','image/*')+'</div>';
+  h+=card('QR Codes',q,'Se deixar o título em branco, o QR Code fica oculto na TV. Use as setas para mudar a ordem. Site Gerador de QR Codes: <a href="https://www.qrcode-monkey.com/pt/" target="_blank" rel="noopener">qrcode-monkey.com</a>');
+  let nw='<label for="nsp">Velocidade da faixa</label><select id="nsp" data-p="newsSpeed"><option value="slow">Lenta</option><option value="mid">Média</option><option value="fast">Rápida</option></select>';
+  for(let i=0;i<10;i++)nw+=MV('news',i,10,'Notícia '+(i+1))+'<div class="r"><input type="text" aria-label="Notícia '+(i+1)+'" data-p="news.'+i+'.text" value="'+esc(get('news.'+i+'.text'))+'" placeholder="Digite a notícia"></div>';
+  h+=card('Notícias',nw,'Dicas, regras da casa e novidades passam em uma linha, da direita para a esquerda, como no telejornal. Campo em branco = notícia oculta. Use as setas para mudar a ordem. Sem notícias, a faixa some.');
+  let a='';
+  for(let i=0;i<6;i++)a+=MV('apps',i,6,'App '+(i+1))+'<div class="r"><select id="ap'+i+'" aria-label="App '+(i+1)+'" data-p="apps.'+i+'.pkg" data-name="apps.'+i+'.name"><option value="">(nenhum)</option>'+APPS.map(x=>'<option value="'+esc(x.pkg)+'">'+esc(x.name)+'</option>').join('')+'</select>'+upb('Ícone','apps.'+i+'.icon','appicon','image/*')+'</div>';
+  const bw=C.appsBW!==false;
+  a='<div style="font-size:15px;font-weight:700;color:#1f1a1a;margin-top:10px">Cor dos ícones</div><div role="radiogroup" aria-label="Cor dos ícones" class="seg"><button type="button" role="radio" data-bw="0" aria-checked="'+(!bw)+'" class="'+(!bw?'on':'')+'">Coloridos</button><button type="button" role="radio" data-bw="1" aria-checked="'+bw+'" class="'+(bw?'on':'')+'">Cinza</button></div><div class="hint" style="margin-top:6px">Cinza deixa os ícones dos apps sem cor. Coloridos mostra as cores originais.</div>'+a;
+  h+=card('Apps',a,'Escolha o app e envie o ícone do banner no formato horizontal com canto arredondado em 800x480 px. Sem ícone enviado, será usado o ícone do próprio app. Use as setas para mudar a ordem.');
+  let k='';
+  for(let i=0;i<4;i++)k+=MV('contacts',i,4,'Contato '+(i+1))+'<div class="r"><input id="ct'+i+'" type="text" aria-label="Título do contato '+(i+1)+'" data-p="contacts.'+i+'.title" value="'+esc(get('contacts.'+i+'.title'))+'" placeholder="Título (ex.: WhatsApp)">'+upb('Ícone','contacts.'+i+'.icon','contact','image/*')+'</div>'+
+    '<input id="cv'+i+'" type="text" aria-label="Valor do contato '+(i+1)+'" style="margin-top:8px" data-p="contacts.'+i+'.value" value="'+esc(get('contacts.'+i+'.value'))+'" placeholder="Número, ramal ou senha">';
+  h+=card('Contatos',k,'Se deixar o título em branco, o contato fica oculto na TV. Sem ícone enviado (PNG transparente, 256x256), o contato aparece sem ícone. Use as setas para mudar a ordem.');
+  h+=card('Tela Inicial Padrão (Em Teste)',
+    '<button type="button" class="btn full" id="defset">Deixar este tela inicial como padrão</button>'+
+    '<button type="button" class="btn full" id="deffac">Voltar a Tela Inicial de fábrica</button>',
+    'A TV vai abrir a tela de escolha do Android. Use o controle remoto da TV para confirmar. Se nada aparecer, vá em: Configurações, Apps, Apps padrão, Tela inicial. Na Amazon Fire TV, o botão pode não funcionar, porque o Fire OS costuma bloquear launchers de terceiros.');
+  $('#app').innerHTML=h;
+  document.querySelectorAll('select[data-p]').forEach(s=>{s.value=get(s.dataset.p)||''});
+  refreshWall();
+}
+
+/* ---------- papel de parede ---------- */
+function refreshWall(){
+  const m=C.wallMode,files=C.wall||[];
+  $('#thumbs').innerHTML=files.map((u,i)=>'<div class="th"><div class="im">'+
+    (isVid(u)?(C.wallThumb?'<img src="'+esc(C.wallThumb)+'"><span class="tag">Vídeo</span>':'Vídeo'):'<img src="'+esc(u)+'">')+
+    '</div><button type="button" data-rm="'+i+'">Remover</button></div>').join('');
+  const img=files.find(u=>!isVid(u));
+  const show=(m==='image'||m==='gallery')&&img;
+  $('#focus').style.display=show?'block':'none';
+  if(show){
+    $('#fpimg').src=img;$('#fpprev').src=img;
+    $('#dot').style.left=C.wallPosX+'%';$('#dot').style.top=C.wallPosY+'%';
+    $('#fpprev').style.objectFit=C.wallFit||'cover';
+    $('#fpprev').style.objectPosition=C.wallPosX+'% '+C.wallPosY+'%';
+  }
+}
+document.addEventListener('click',e=>{
+  const im=e.target.closest('#fpimg');if(!im)return;
+  const r=im.getBoundingClientRect();
+  C.wallPosX=Math.max(0,Math.min(100,Math.round((e.clientX-r.left)/r.width*100)));
+  C.wallPosY=Math.max(0,Math.min(100,Math.round((e.clientY-r.top)/r.height*100)));
+  refreshWall();touch();
+});
+
+/* ---------- imagens ---------- */
+function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+async function prepWallImage(file,maxW){
+  try{
+    const u=URL.createObjectURL(file),img=await loadImg(u);
+    const s=Math.min(1,maxW/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(u);
+    return {blob:await toBlob(c,'image/jpeg',.9),name:'foto.jpg'};
+  }catch(e){return {blob:file,name:file.name}}
+}
+async function logoToPng(file){
+  const u=URL.createObjectURL(file),img=await loadImg(u);
+  const s=Math.min(1,800/Math.max(img.naturalWidth,img.naturalHeight));
+  const w=Math.round(img.naturalWidth*s),h=Math.round(img.naturalHeight*s);
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');x.drawImage(img,0,0,w,h);URL.revokeObjectURL(u);
+  const id=x.getImageData(0,0,w,h),d=id.data;
+  let hasAlpha=false;for(let i=3;i<d.length;i+=4*7){if(d[i]<250){hasAlpha=true;break}}
+  if(!hasAlpha){
+    const px=(X,Y)=>{const i=(Y*w+X)*4;return[d[i],d[i+1],d[i+2]]};
+    const cs=[px(0,0),px(w-1,0),px(0,h-1),px(w-1,h-1)];
+    const bg=[0,1,2].map(k=>cs.reduce((a,p)=>a+p[k],0)/4);
+    const dist=(i)=>Math.hypot(d[i]-bg[0],d[i+1]-bg[1],d[i+2]-bg[2]);
+    const cornersOk=cs.every(p=>Math.hypot(p[0]-bg[0],p[1]-bg[1],p[2]-bg[2])<60);
+    if(cornersOk){
+      const tol=55,seen=new Uint8Array(w*h),st=[];
+      const push=(X,Y)=>{if(X<0||Y<0||X>=w||Y>=h)return;const p=Y*w+X;if(seen[p])return;if(dist(p*4)<=tol){seen[p]=1;st.push(p)}};
+      for(let X=0;X<w;X++){push(X,0);push(X,h-1)}
+      for(let Y=0;Y<h;Y++){push(0,Y);push(w-1,Y)}
+      while(st.length){const p=st.pop(),X=p%w,Y=(p-X)/w;d[p*4+3]=0;push(X+1,Y);push(X-1,Y);push(X,Y+1);push(X,Y-1)}
+      for(let Y=1;Y<h-1;Y++)for(let X=1;X<w-1;X++){
+        const p=Y*w+X;if(seen[p])continue;
+        if(seen[p-1]||seen[p+1]||seen[p-w]||seen[p+w]){const f=Math.min(1,(dist(p*4)-tol)/(tol*1.2));d[p*4+3]=Math.round(255*Math.max(0,f))}
+      }
+    }
+  }
+  x.putImageData(id,0,0);
+  let x0=w,y0=h,x1=0,y1=0;
+  for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++){if(d[(Y*w+X)*4+3]>12){if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}}
+  if(x1<=x0||y1<=y0)return {blob:await toBlob(c,'image/png'),name:'logo.png'};
+  const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;
+  o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);
+  return {blob:await toBlob(o,'image/png'),name:'logo.png'};
+}
+
+/* ---------- vídeo ---------- */
+function videoInfo(file){return new Promise(res=>{
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';
+  const u=URL.createObjectURL(file);v.src=u;let done=false;
+  const fin=r=>{if(!done){done=true;URL.revokeObjectURL(u);res(r)}};
+  v.onloadedmetadata=()=>{v.currentTime=Math.min(1,(v.duration||2)/2)};
+  v.onseeked=async()=>{
+    const c=document.createElement('canvas'),W=640;c.width=W;c.height=Math.round(W*(v.videoHeight||360)/(v.videoWidth||640));
+    c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+    fin({blob:await toBlob(c,'image/jpeg',.8),w:v.videoWidth,h:v.videoHeight,dur:v.duration});
+  };
+  v.onerror=()=>fin(null);setTimeout(()=>fin(null),9000);
+})}
+function warnVideo(file,info){
+  const m=[];
+  if(/\.mov$/i.test(file.name)||/quicktime/.test(file.type))m.push('Vídeos do iPhone (.mov) costumam usar HEVC e travar em TVs Android. Em Ajustes > Câmera > Formatos, escolha "Mais compatível" e grave de novo, ou exporte em 1080p.');
+  if(info&&Math.max(info.w,info.h)>1920)m.push('Este vídeo é maior que Full HD ('+info.w+'x'+info.h+'). Use 1080p para rodar sem travar.');
+  if(file.size>150*1024*1024)m.push('Arquivo grande ('+Math.round(file.size/1048576)+' MB). Vídeos menores rodam melhor.');
+  const w=$('#vwarn');w.style.display=m.length?'block':'none';w.innerHTML=m.join('<br><br>');
+}
+
+/* ---------- envio ---------- */
+async function upload(file,slot,name){
+  const f=new FormData();f.append('file',file,name||file.name||'arquivo');
+  const r=await api('/api/upload?slot='+slot,{method:'POST',body:f});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok||!j.url)throw new Error(j.error||('erro '+r.status));
+  return j.url;
+}
+function pick(acc,multi,cb){
+  const i=document.createElement('input');i.type='file';i.accept=acc;i.multiple=!!multi;
+  i.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(i);
+  i.onchange=()=>{const fs=[...i.files];setTimeout(()=>i.remove(),60000);if(fs.length)cb(fs)};i.click();
+}
+document.addEventListener('input',e=>{
+  const t=e.target,p=t.dataset&&t.dataset.p;if(!p)return;
+  set(p,(t.type==='number'||t.type==='range')?+t.value:t.value);touch();
+  if(t.dataset.name)set(t.dataset.name,t.value?t.selectedOptions[0].text:'');
+  if(p==='wallFit')refreshWall();
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mv){
+    const [k,i,d]=b.dataset.mv.split(':'),a=C[k],x=+i,y=x+ +d;
+    if(y>=0&&y<a.length){const t=a[x];a[x]=a[y];a[y]=t;build();touch()}
+    return;
+  }
+  if(b.id==='rmpin'){
+    try{await api('/api/pin',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify({pin:''})});PINSET=false;build();$('#msg').textContent='PIN removido.'}catch(x){}
+    return;
+  }
+  if(b.id==='lgo'){await doLogin();return}
+  if(b.id==='lforgot'){
+    $('#lmsg').style.color='#5c534e';$('#lmsg').textContent='Enviando...';
+    try{const r=await fetch('/api/forgot',{method:'POST'});const j=await r.json().catch(()=>({}));
+      $('#lmsg').style.color=r.ok?'#1d5a2c':'#b3261e';$('#lmsg').textContent=r.ok?'Novo PIN foi enviado no seu Telegram.':(j.error||'Não foi possível enviar.')}
+    catch(x){$('#lmsg').textContent='Sem conexão com a TV.'}
+    return;
+  }
+  if(b.id==='tgtest'){
+    const t=$('#tgt').value.trim(),c=$('#tgc').value.trim(),m=$('#tgmsg');
+    if((!t||!c)&&!TGCFG){m.style.color='#b3261e';m.textContent='Preencha o token e o chat ID.';return}
+    m.style.color='#5c534e';m.textContent='Testando...';
+    try{
+      const body={};if(t)body.token=t;if(c)body.chat=c;
+      await api('/api/tg',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify(body)});
+      const r=await api('/api/tgtest',{method:'POST'});const j=await r.json().catch(()=>({}));
+      m.style.color=r.ok?'#1d5a2c':'#b3261e';m.textContent=r.ok?'Mensagem enviada. Confira o Telegram.':(j.error||'Falhou.');
+      if(r.ok){TGCFG=true;TGSET=true;$('#tgt').value='';$('#tgc').value=''}
+    }catch(x){}
+    return;
+  }
+  if(b.dataset.bw!==undefined){touch();C.appsBW=b.dataset.bw==='1';document.querySelectorAll('[data-bw]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});return}
+  if(b.dataset.mode){touch();C.wallMode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));refreshWall();return}
+  if(b.dataset.rm){touch();C.wall.splice(+b.dataset.rm,1);if(!C.wall.some(isVid))C.wallThumb='';$('#vwarn').style.display='none';refreshWall();return}
+  if(b.id==='rmlogo'){touch();C.logo='';document.querySelectorAll('[data-prev="logo"]').forEach(i=>i.style.display='none');return}
+  if(b.id==='defset'||b.id==='deffac'){
+    await api('/api/default?do='+(b.id==='defset'?'set':'factory'),{method:'POST'});
+    $('#msg').textContent='Comando enviado. Olhe a tela da TV e use o controle remoto.';return;
+  }
+  if(b.id==='wallup'){
+    const m=C.wallMode,acc=m==='video'?'video/*':'image/*',old=b.textContent;
+    pick(acc,m==='gallery',async fs=>{
+      b.textContent='Enviando...';
+      try{
+        if(m==='video'){
+          const f=fs[0],info=await videoInfo(f);warnVideo(f,info);
+          const url=await upload(f,'wall');
+          let th='';if(info&&info.blob)th=await upload(info.blob,'thumb','miniatura.jpg');
+          C.wall=[url];C.wallThumb=th;
+        }else{
+          const urls=[];
+          for(const f of fs){const p=await prepWallImage(f,3840);urls.push(await upload(p.blob,'wall',p.name))}
+          C.wall=m==='gallery'?(C.wall||[]).filter(u=>!isVid(u)).concat(urls):[urls[0]];
+          C.wallPosX=50;C.wallPosY=50;
+        }
+        refreshWall();b.textContent=old;
+      touch();}catch(x){b.textContent='Falhou, tente de novo';$('#msg').textContent='Falha no envio: '+(x&&x.message||x)}
+    });return;
+  }
+  if(b.dataset.up){
+    const p=b.dataset.up,old=b.textContent;
+    pick(b.dataset.acc,false,async fs=>{
+      b.textContent='Enviando...';
+      try{
+        let blob=fs[0],name=fs[0].name;
+        if(p==='logo'){try{const r=await logoToPng(fs[0]);if(r.blob){blob=r.blob;name=r.name}}catch(e){}}
+        const u=await upload(blob,b.dataset.slot,name);
+        set(p,u);
+        document.querySelectorAll('[data-prev="'+p+'"]').forEach(i=>{i.src=u;i.style.display=''});
+        b.textContent='Enviado';touch();
+      }catch(x){b.textContent='Falhou';$('#msg').textContent='Falha no envio: '+(x&&x.message||x)}
+    });
+  }
+});
+let saveT=0;
+function touch(){
+  clearTimeout(saveT);$('#msg').textContent='Salvando...';
+  saveT=setTimeout(async()=>{
+    try{await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify(C)});$('#msg').textContent='Salvo. A TV atualiza em alguns segundos.'}
+    catch(x){if(!x||x.message!=='pin')$('#msg').textContent='Não consegui salvar. Confira a internet Wi-Fi.'}
+  },700);
+}
+async function pinCheck(){
+  const p1=$('#pin1').value,p2=$('#pin2').value;
+  if(p1.length<4||p2.length<4)return;
+  if(!/^\d{4}$/.test(p1)){$('#msg').textContent='O PIN precisa ter 4 números.';return}
+  if(p1!==p2){$('#msg').textContent='Os dois PINs não são iguais.';return}
+  try{const r=await api('/api/pin',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify({pin:p1})});
+    if(r.ok){PINSET=true;$('#msg').textContent='PIN salvo.';build()}}catch(x){}
+}
+document.addEventListener('input',e=>{if(e.target.id==='pin1'||e.target.id==='pin2')pinCheck()});
+async function doLogin(){
+  const pin=$('#lpin').value;
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify({pin:pin})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok){TOK=j.token;try{sessionStorage.setItem('tok',TOK)}catch(e){}$('#lock').style.display='none';await start();return}
+    $('#lmsg').textContent=j.error==='lock'?'Muitas tentativas. Aguarde 30 segundos.':'PIN incorreto';
+  }catch(e){$('#lmsg').textContent='Sem conexão com a TV.'}
+}
+async function start(){
+  const saved=await(await api('/api/config')).json();
+  C=Object.assign({},D,saved);
+  ['qrs','apps','contacts'].forEach(k=>{while(C[k].length<D[k].length)C[k].push({});});
+  C.news=C.news||[];while(C.news.length<10)C.news.push({kind:'Dica',text:''});
+  try{APPS=(await(await api('/api/apps')).json()).sort((a,b)=>a.name.localeCompare(b.name))}catch(e){}
+  build();
+}
+(async()=>{
+  try{
+    const st=await(await fetch('/api/status',{headers:TOK?{'X-Token':TOK}:{}})).json();
+    PINSET=!!st.pinSet;TGSET=!!st.tgSet;TGCFG=!!st.tgCfg;
+    if(st.pinSet&&!st.auth){showLock();return}
+  }catch(e){}
+  await start();
+})();
+$('#lpin').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+</script></body></html>
