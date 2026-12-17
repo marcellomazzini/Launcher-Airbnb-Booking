@@ -1,6 +1,8 @@
 # Tela de Boas-Vindas
 
-Launcher para TV Android com tela de boas-vindas para hóspedes de aluguel por temporada (seu imóvel no Airbnb/Booking) e painel de gestão pelo celular. Gratuito, sem conta e sem nuvem: tudo fica na TV.
+Launcher para TV Android com tela de Boas-Vindas para hóspedes de aluguel por temporada (Airbnb/Booking/Decolar) com Painel de Gerenciamento pelo celular (tem que estar na mesma rede Wi-Fi).
+
+Gratuito, sem conta e sem nuvem. A instalação do apk pode ser feita por pendrive, ou pelos apps Downloader e LocalSend.
 
 ## Como usar no seu aluguel
 1. Baixe o arquivo `tela-de-boas-vindas.apk` (ou gere o seu, veja abaixo).
