@@ -1,4 +1,4 @@
-# Tela de Boas-Vindas
+# Tela de Boas-Vindas para TV Android (Airbnb/Booking/Decolar)
 
 Launcher para TV Android com tela de Boas-Vindas para hóspedes de aluguel por temporada (Airbnb/Booking/Decolar) com Painel de Gerenciamento pelo celular (tem que estar na mesma rede Wi-Fi).
 
