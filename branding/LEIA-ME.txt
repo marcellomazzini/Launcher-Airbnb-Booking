@@ -1,8 +1,0 @@
-Nome e ícone do app no Android (opcional)
-
-O Android só lê o nome e o ícone do app na hora da instalação, por isso eles não mudam pelo painel.
-Para personalizar, antes de gerar o APK no GitHub:
-1) Crie o arquivo branding/nome.txt com o nome da hospedagem (uma linha).
-2) Coloque o logo em branding/logo.png (PNG, de preferência fundo transparente).
-3) Rode o workflow de novo. O ícone e o nome serão gerados automaticamente.
-Se esses arquivos não existirem, o app usa o nome "Tela de Boas-Vindas" e o ícone padrão.
