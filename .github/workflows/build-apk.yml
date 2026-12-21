@@ -26,8 +26,22 @@ jobs:
             convert -size 512x512 xc:none -fill black -draw "roundrectangle 0,0,511,511,96,96" \( branding/logo.png -resize 400x400 \) -gravity center -composite $R/ic_launcher.png
             convert -size 640x360 xc:black \( branding/logo.png -resize 520x260 \) -gravity center -composite $R/ic_banner.png
           fi
+      - name: Chave de assinatura fixa (se os Secrets existirem)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/telas.p12"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/telas.p12" >> "$GITHUB_ENV"
+            echo "Assinando com a chave fixa."
+          else
+            echo "Sem chave fixa: o APK sera assinado com a chave de debug."
+          fi
       - run: chmod +x gradlew
-      - run: ./gradlew assembleDebug --no-daemon -PbuildNumber=${{ github.run_number }}
+      - env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: ./gradlew assembleDebug --no-daemon -PbuildNumber=${{ github.run_number }}
       - run: mv app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/tela-de-boas-vindas.apk
       - uses: actions/upload-artifact@v4
         with:

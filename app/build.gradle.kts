@@ -13,6 +13,22 @@ android {
         versionCode = if (bn > 0) bn else 1
         versionName = "1.$bn"
     }
+    val ksPath = System.getenv("KEYSTORE_PATH")
+    val ksPass = System.getenv("KEYSTORE_PASSWORD")
+    val ksAlias = System.getenv("KEY_ALIAS")
+    val assinar = !ksPath.isNullOrEmpty() && !ksPass.isNullOrEmpty() && !ksAlias.isNullOrEmpty() && file(ksPath).exists()
+    if (assinar) {
+        signingConfigs {
+            create("fixa") {
+                storeFile = file(ksPath!!)
+                storeType = "pkcs12"
+                storePassword = ksPass
+                keyAlias = ksAlias
+                keyPassword = ksPass
+            }
+        }
+        buildTypes { getByName("debug") { signingConfig = signingConfigs.getByName("fixa") } }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
