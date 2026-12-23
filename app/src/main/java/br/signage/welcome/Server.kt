@@ -205,6 +205,10 @@ class Server(private val ctx: Context) : NanoHTTPD(8080) {
                 uri == "/qrcode.js" -> script("qrcode.js")
                 uri.startsWith("/lib/") -> libAsset(uri.removePrefix("/lib/"))
                 uri == "/api/tr" -> translate(session)
+                uri == "/api/update" && session.method == Method.POST ->
+                    if (authed(session)) { Updater.start(ctx); json("{\"ok\":true}") } else denied()
+                uri == "/api/updatestatus" ->
+                    if (authed(session)) json(JSONObject().put("state", Updater.state).put("pct", Updater.pct).put("msg", Updater.msg).toString()) else denied()
                 uri == "/api/version" -> json(JSONObject().put("v", appVersion()).toString())
                 uri == "/api/default" && session.method == Method.POST && !authed(session) -> denied()
                 uri == "/api/default" && session.method == Method.POST -> {

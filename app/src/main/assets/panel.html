@@ -390,9 +390,22 @@ async function checkUpdate(){
   }catch(e){return {local:lv,newer:false}}
 }
 
+async function doUpdate(){
+  const b=$('#updbtn'),m=$('#updmsg');b.disabled=true;m.textContent=' Iniciando...';
+  try{await api('/api/update',{method:'POST'})}catch(e){m.textContent=' Não consegui falar com a TV.';b.disabled=false;return}
+  for(let i=0;i<240;i++){
+    await new Promise(r=>setTimeout(r,1500));
+    let st;try{st=await(await api('/api/updatestatus')).json()}catch(e){m.textContent=' A TV está reiniciando o app. Aguarde e recarregue esta página.';return}
+    if(st.state==='baixando')m.textContent=' Baixando '+st.pct+'%...';
+    else if(st.state==='confirmar')m.textContent=' '+st.msg;
+    else if(st.state==='permissao'){m.textContent=' '+st.msg;b.disabled=false;return}
+    else if(st.state==='erro'){m.textContent=' '+st.msg;b.disabled=false;return}
+    else if(st.state==='idle'&&i>2){m.textContent=' Instalado. Recarregue esta página.';return}
+  }
+}
 checkUpdate().then(u=>{
   if(u.local)$('#ver').textContent='Versão '+u.local;
-  if(u.newer){const e=$('#upd');e.style.display='block';e.innerHTML='Nova versão <b>'+u.remote+'</b> disponível, baixe pelo código <b>'+DLCODE+'</b> no Downloader ou direto pelo <a href="https://github.com/'+REPO+'/releases" target="_blank" style="color:#fff">Github</a>'}
+  if(u.newer){const e=$('#upd');e.style.display='block';e.innerHTML='Nova versão <b>'+u.remote+'</b> disponível. Atualize por aqui ou baixe pelo código <b>'+DLCODE+'</b> no Downloader ou direto pelo <a href="https://github.com/'+REPO+'/releases" target="_blank" style="color:#fff">Github</a>.<div style="margin-top:8px"><button id="updbtn" style="background:#fff;color:#7b1e3a;border:0;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px">Atualizar agora</button> <span id="updmsg"></span></div>';$('#updbtn').onclick=doUpdate}
 });
 async function start(){
   const saved=await(await api('/api/config')).json();
