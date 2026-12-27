@@ -43,7 +43,7 @@ h1{margin:0;font-size:44px;line-height:54px;font-weight:700;color:rgba(255,255,2
 #qrs{margin-top:20px;align-items:flex-start}
 .qr{width:156px;text-align:center;margin-right:56px}
 .qr .box{width:156px;height:156px;padding:11px;background:#fff;border-radius:14px}
-.qr img{width:100%;height:100%;object-fit:contain}
+.qr img,.qr svg{width:100%;height:100%;object-fit:contain;display:block}
 .qr .l{font-size:26px;font-weight:600;margin-top:10px;line-height:1.2}
 #ticker{width:1720px;padding:0 32px;height:61px;border-radius:30px;background:rgba(255,255,255,.15);overflow:hidden;display:none;align-items:center;font-size:32px;font-weight:400;color:#ACA4A4;white-space:nowrap}
 #trk{display:flex;will-change:transform}
@@ -310,7 +310,7 @@ function render(c){
   if(c.checkin)s+='<div>'+CAL+tr('Check-in')+': '+hr(c.checkin)+'</div>';
   if(c.checkout)s+='<div>'+CAL+tr('Check-out')+': '+hr(c.checkout)+'</div>';
   $('stay').innerHTML=s;
-  $('qrs').innerHTML=(c.qrs||[]).filter(q=>q&&q.title).map(q=>'<div class="qr"><div class="box">'+(q.img?'<img src="'+esc(q.img)+'">':'')+'</div><div class="l">'+esc(tr(q.title))+'</div></div>').join('');
+  $('qrs').innerHTML=(c.qrs||[]).filter(q=>q&&q.title).map(q=>'<div class="qr"><div class="box">'+qrBox(q,c)+'</div><div class="l">'+esc(tr(q.title))+'</div></div>').join('');
   $('dock').innerHTML=(c.apps||[]).filter(a=>a&&a.pkg).map(a=>a.icon
     ?'<button class="tile bn" data-pkg="'+esc(a.pkg)+'" aria-label="'+esc(a.name||'')+'"><img src="'+esc(a.icon)+'"></button>'
     :'<button class="tile" data-pkg="'+esc(a.pkg)+'"><img src="/api/appicon?pkg='+encodeURIComponent(a.pkg)+'" onerror="this.style.display=\'none\'"><span>'+esc(a.name||'')+'</span></button>').join('');
@@ -438,4 +438,18 @@ addEventListener('keydown',e=>{
   if(e.key==='Escape'||e.key==='GoBack'){closeAll();return}
   if($('pin').style.display==='block'){if(/^\d$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('<')}
 });
+
+function qrData(q,c){
+  const k=q.kind||'url',v=(q.val||'').trim();
+  if(k==='wifi'){const w=c.wifi||{};if(!w.user)return '';const e=s=>String(s).replace(/([\\;,:"])/g,'\\$1');return 'WIFI:T:'+(w.pass?'WPA':'nopass')+';S:'+e(w.user)+';'+(w.pass?'P:'+e(w.pass)+';':'')+';'}
+  if(!v)return '';
+  if(k==='wa'){const n=v.replace(/\D/g,'');return n?'https://wa.me/'+(n.length<=11?'55'+n:n):''}
+  if(k==='ig'){const u=v.replace(/^@/,'').replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/\/$/,'');return u?'https://instagram.com/'+u:''}
+  return /^[a-z][a-z0-9+.-]*:/i.test(v)?v:'https://'+v;
+}
+function qrBox(q,c){
+  const d=qrData(q,c);
+  if(d){try{const x=qrcode(0,'M');x.addData(d);x.make();return x.createSvgTag({cellSize:1,margin:0,scalable:true})}catch(e){}}
+  return q.img?'<img src="'+esc(q.img)+'">':'';
+}
 </script></body></html>

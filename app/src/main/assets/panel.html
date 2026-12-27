@@ -126,8 +126,9 @@ function build(){
     fld('Segundos por imagem (galeria)','secs','wallSecs','','number'));
   P['Clima']=card('Clima',fld('Cidade','city','city','Ex.: Sua cidade'),'Define o clima mostrado na TV. Se deixar cidade em branco, o clima fica oculto na TV');
   P['Horários']=card('Horários','<div class="two"><div><label for="ci">Check-in</label><input id="ci" type="time" data-p="checkin" value="'+esc(C.checkin)+'"></div><div><label for="co">Check-out</label><input id="co" type="time" data-p="checkout" value="'+esc(C.checkout)+'"></div></div>');
-  let q='';for(let i=0;i<5;i++)q+=MV('qrs',i,5,'QR Code '+(i+1))+'<div class="r"><input id="qt'+i+'" type="text" aria-label="Título do QR code '+(i+1)+'" data-p="qrs.'+i+'.title" value="'+esc(get('qrs.'+i+'.title'))+'" placeholder="Título"></div><div class="ir"><img class="qrp" data-prev="qrs.'+i+'.img" alt="" src="'+esc(get('qrs.'+i+'.img')||'')+'" onerror="this.style.visibility=\'hidden\'" onload="this.style.visibility=\'visible\'">'+upb('Enviar imagem do QR code','qrs.'+i+'.img','qr','image/*')+'<button type="button" class="btn" data-clr="qrs.'+i+'.img">Remover</button></div>';
-  P['QR Codes']=card('QR Codes',q,'Se deixar o título em branco, o QR Code fica oculto na TV. Use as setas para mudar a ordem. Site Gerador de QR Codes: <a href="https://www.qrcode-monkey.com/pt/" target="_blank" rel="noopener">qrcode-monkey.com</a>');
+  const QK={url:['Link (site, PDF, avaliação)','https://...','Cole o link. Para PDF, use o link de compartilhamento do Google Drive.'],wifi:['Wi-Fi (usa o cartão Wi-Fi)','','Usa o usuário e a senha do cartão Wi-Fi. O hóspede aponta a câmera e conecta sozinho.'],wa:['WhatsApp','5513999999999','Número com 55 + DDD, só números.'],ig:['Instagram','@seuusuario','Usuário do Instagram.']};
+  let q='';for(let i=0;i<5;i++){const k=get('qrs.'+i+'.kind')||'url',d=QK[k]||QK.url;q+=MV('qrs',i,5,'QR Code '+(i+1))+'<div class="r"><input id="qt'+i+'" type="text" aria-label="Título do QR code '+(i+1)+'" data-p="qrs.'+i+'.title" value="'+esc(get('qrs.'+i+'.title'))+'" placeholder="Título"></div><label for="qk'+i+'">Tipo</label><select id="qk'+i+'" data-p="qrs.'+i+'.kind" data-rb="1">'+Object.keys(QK).map(x=>'<option value="'+x+'"'+(x===k?' selected':'')+'>'+QK[x][0]+'</option>').join('')+'</select>'+(k==='wifi'?'':'<div class="r"><input id="qv'+i+'" type="text" aria-label="Conteúdo do QR code '+(i+1)+'" data-p="qrs.'+i+'.val" value="'+esc(get('qrs.'+i+'.val'))+'" placeholder="'+d[1]+'"></div>')+'<div class="hint">'+d[2]+'</div>'}
+  P['QR Codes']=card('QR Codes',q,'Se deixar o título em branco, o QR Code fica oculto na TV. Use as setas para mudar a ordem. A TV gera o QR Code sozinha: escolha o tipo e digite o link, não precisa enviar imagem.');
   let nw='<label for="nsp">Velocidade da faixa</label><select id="nsp" data-p="newsSpeed"><option value="slow">Lenta</option><option value="mid">Média</option><option value="fast">Rápida</option></select>';
   for(let i=0;i<10;i++)nw+=MV('news',i,10,'Notícia '+(i+1))+'<div class="r"><input type="text" aria-label="Notícia '+(i+1)+'" data-p="news.'+i+'.text" value="'+esc(get('news.'+i+'.text'))+'" placeholder="Digite a notícia"></div>';
   P['Notícias']=card('Notícias',nw,'Se deixar alguma notícia em branco, fica oculta e se não cadastrar nenhuma, a faixa some da TV.');
@@ -260,6 +261,7 @@ document.addEventListener('input',e=>{
   set(p,(t.type==='number'||t.type==='range')?+t.value:t.value);touch();
   if(t.dataset.name)set(t.dataset.name,t.value?t.selectedOptions[0].text:'');
   if(p==='wallFit')refreshWall();
+  if(t.dataset.rb)build();
 });
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;

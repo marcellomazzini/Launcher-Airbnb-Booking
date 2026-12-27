@@ -18,31 +18,27 @@ Gratuito, sem conta e sem nuvem: tudo fica na TV. A instalação do APK pode ser
 Seus dados (logo, nome, PIN, wallpaper) ficam só na sua TV. O APK não leva nada de ninguém.
 
 ## Passo a passo: criar os QR codes da tela
-Cada QR code da TV é uma imagem PNG. No painel, em **QR codes**, digite o título e toque em **Imagem** para enviar o PNG. Para criar o PNG, use um gerador gratuito de QR code, como o [qrcode-monkey.com](https://www.qrcode-monkey.com/pt/): escolha o tipo, cole o conteúdo, clique em **Criar QR Code** e baixe em PNG.
+A TV gera os QR codes sozinha, não precisa enviar imagem. No painel, em **QR Codes**, digite o título, escolha o **Tipo** e preencha o link:
+- **Link:** site, PDF no Google Drive ou avaliação no Google.
+- **Wi-Fi:** usa o usuário e a senha do cartão **Wi-Fi** do painel. O hóspede aponta a câmera e conecta sozinho. Se mudar a senha do Wi-Fi, o QR code atualiza sozinho.
+- **WhatsApp:** digite o número com DDD (o 55 é colocado sozinho).
+- **Instagram:** digite o @ do perfil.
 
-**QR code do Wi-Fi (o hóspede aponta a câmera e conecta sozinho)**
-1. No gerador, escolha o tipo **Texto** (ou **Wi-Fi**, se o gerador tiver essa opção).
-2. Se escolher Texto, digite exatamente neste formato, trocando NOME e SENHA: `WIFI:T:WPA;S:NOME;P:SENHA;;`
-   Exemplo: `WIFI:T:WPA;S:Casa;P:12345678;;`
-3. Se o nome ou a senha tiver `;` `,` `:` `"` ou `\`, coloque uma barra `\` antes desse caractere.
-4. Gere, baixe o PNG e envie no painel com o título "Wi-Fi". Teste com o seu celular, apontando a câmera para a tela da TV.
-5. Se você mudar a senha do Wi-Fi, gere o QR code de novo.
+Se deixar o título em branco, o QR code fica oculto na TV.
 
-**QR code de PDF no Google Drive (Regras da Casa, Guia Local)**
+**PDF no Google Drive (Regras da Casa, Guia Local)**
 1. Abra o [Google Drive](https://drive.google.com), toque em **Novo** e envie o PDF.
 2. Clique no PDF com o botão direito (ou nos três pontinhos) e escolha **Compartilhar**.
 3. Em **Acesso geral**, troque "Restrito" por **Qualquer pessoa com o link** e deixe como **Leitor**. Isso é necessário para o hóspede abrir sem ter conta.
 4. Clique em **Copiar link**.
-5. No gerador de QR code, escolha o tipo **URL**, cole o link, gere e baixe o PNG.
-6. No painel, envie o PNG com o título "Regras da Casa" (ou "Guia Local").
-7. Para trocar o PDF depois sem mudar o QR code: no Drive, clique no PDF com o botão direito, **Gerenciar versões**, **Fazer upload de nova versão**. O link continua o mesmo.
+5. No painel, escolha o tipo **Link**, cole o link e dê o título "Regras da Casa" (ou "Guia Local").
+6. Para trocar o PDF depois sem mudar o QR code: no Drive, clique no PDF com o botão direito, **Gerenciar versões**, **Fazer upload de nova versão**. O link continua o mesmo.
 
-**QR code de avaliação no Google**
+**Avaliação no Google**
 1. Você precisa de um **Perfil da Empresa no Google** (Google Business Profile) da sua hospedagem. Se não tiver, crie em [google.com/business](https://www.google.com/business/).
 2. No **computador** (a opção não aparece no celular), abra o seu perfil e vá em **Ler avaliações** e **Receber mais avaliações**.
-3. Aparece o link e o QR code de avaliação. Copie o link, ou clique com o botão direito no QR code e escolha **Salvar imagem como**.
-4. Se copiou o link, gere o PNG no gerador de QR code (tipo **URL**).
-5. No painel, envie o PNG com o título "Avaliação".
+3. Copie o link de avaliação.
+4. No painel, escolha o tipo **Link**, cole o link e dê o título "Avaliação".
 Dica: peça a avaliação a todos os hóspedes. Não ofereça brinde ou desconto em troca, porque o Google não permite.
 
 ## Passo a passo: baixar o APK na TV com o Downloader (AFTVnews)
