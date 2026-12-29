@@ -14,7 +14,7 @@ h1{font-size:22px;margin:0 0 14px}
 .warn{font-size:13px;color:#8a4b00;background:#fff4e0;border-radius:8px;padding:8px 10px;margin-top:10px;display:none}
 #upd{color:#fff;background:#7b1e3a;font-size:14px}
 label{display:block;font-size:13px;color:#5c534e;margin-top:12px}
-input[type=text],input[type=time],input[type=number],select{display:block;width:100%;min-width:0;max-width:100%;height:48px;margin-top:4px;padding:0 12px;border:1px solid #b9afa8;border-radius:10px;font-size:16px;background:#fff;color:#1f1a1a;-webkit-appearance:none;appearance:none}
+input[type=text],input[type=password],input[type=time],input[type=number],select{display:block;width:100%;min-width:0;max-width:100%;height:48px;margin-top:4px;padding:0 12px;border:1px solid #b9afa8;border-radius:10px;font-size:16px;background:#fff;color:#1f1a1a;-webkit-appearance:none;appearance:none}
 input[type=time]{line-height:46px}
 input[type=range]{width:100%;height:32px;margin-top:4px}
 .btn{min-height:48px;padding:0 14px;border:1px solid #b9afa8;border-radius:10px;background:#faf8f6;color:#1f1a1a;font-size:15px;font-weight:600}
@@ -46,8 +46,26 @@ input[type=range]{width:100%;height:32px;margin-top:4px}
 #dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.6);pointer-events:none}
 .tvp{position:relative;width:100%;padding-top:56.25%;margin-top:10px;border-radius:8px;overflow:hidden;background:#000}
 .tvp img{position:absolute;left:0;top:0;width:100%;height:100%}
+
+body{padding:12px;max-width:560px}
+h1{font-size:20px;margin:0 0 10px}
+.card{background:#fff;border-radius:14px;padding:0 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+details.card>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:52px;font-size:16px;font-weight:700}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:'';width:9px;height:9px;border-right:2px solid #8a817b;border-bottom:2px solid #8a817b;transform:rotate(45deg);margin-right:4px;transition:transform .15s}
+details.card[open]>summary::after{transform:rotate(-135deg)}
+details.card[open]{padding-bottom:14px}
+details.card[open]>summary{border-bottom:1px solid #eee6e0;margin-bottom:4px}
+details.tip{margin-top:8px}
+details.tip>summary{list-style:none;cursor:pointer;display:inline-block;font-size:13px;color:#1d4ed8;font-weight:600;min-height:28px;line-height:28px}
+details.tip>summary::-webkit-details-marker{display:none}
+details.tip>.hint{margin-top:2px}
+label{margin-top:10px}
+input[type=text],input[type=password],input[type=time],input[type=number],select{height:44px}
+.btn{min-height:44px}
+.btn.full{margin-top:10px}
 #lock{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:#f4f1ee;padding:20px;z-index:9}
-#lock .card{max-width:420px;margin:60px auto 0}
+#lock .card{max-width:420px;margin:60px auto 0;padding:16px}
 .mh{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
 .mh span{font-size:13px;color:#5c534e}
 .mh div{display:flex}
@@ -84,22 +102,28 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const get=p=>p.split('.').reduce((o,k)=>o&&o[k],C);
 const set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],C)[l]=v};
-const card=(t,b,h)=>'<div class="card"><h2>'+t+'</h2>'+(h?'<div class="hint">'+h+'</div>':'')+b+'</div>';
+let OPEN={'Hospedagem':1};
+const card=(t,b,h)=>'<details class="card" data-t="'+t+'"'+(OPEN[t]?' open':'')+'><summary>'+t+'</summary>'+(h?'<details class="tip"><summary>Mostrar dica</summary><div class="hint">'+h+'</div></details>':'')+b+'</details>';
 const fld=(l,id,p,ph,type)=>'<label for="'+id+'">'+l+'</label><input id="'+id+'" type="'+(type||'text')+'" data-p="'+p+'" value="'+esc(get(p))+'" placeholder="'+(ph||'')+'">';
 const upb=(t,p,slot,acc,cls)=>'<button type="button" class="btn '+(cls||'')+'" data-up="'+p+'" data-slot="'+slot+'" data-acc="'+acc+'">'+t+'</button>';
 const row=(l,id,p,ph,btn)=>'<label for="'+id+'">'+l+'</label><div class="r"><input id="'+id+'" type="text" data-p="'+p+'" value="'+esc(get(p))+'" placeholder="'+ph+'">'+btn+'</div>';
 const iconRow=(path,cat,slot,defTxt)=>'<div class="ir"><img data-prev="'+path+'" alt="" src="'+esc(get(path)||'')+'" onerror="this.style.visibility=\'hidden\'" onload="this.style.visibility=\'visible\'">'+upb('Enviar Ícone',path,slot,'image/*')+'<button type="button" class="btn" data-lib="'+path+'|'+cat+'">Bibliotecas</button><button type="button" class="btn" data-clr="'+path+'"'+(defTxt==='none'?' data-none="1"':'')+'>Sem ícone</button></div>';
 const isVid=u=>/\.(mp4|webm|mov|mkv|m4v)$/i.test(u||'');
 
+let SHQ=0,SHN=0;
 function build(){
   let h='';const P={};
+  let lq=0,ln=0;for(let i=0;i<5;i++)if((get('qrs.'+i+'.title')||'').trim()||(get('qrs.'+i+'.val')||'').trim())lq=i+1;
+  for(let i=0;i<10;i++)if((get('news.'+i+'.text')||'').trim())ln=i+1;
+  SHQ=Math.max(SHQ,lq,1);SHN=Math.max(SHN,ln,1);
   P['Segurança do Anfitrião']=card('Segurança do Anfitrião',
     '<label for="pin1">Novo PIN (4 números)</label><input id="pin1" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">'+
     '<label for="pin2">Confirmar PIN</label><input id="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">'+
+    '<button type="button" class="btn full" id="pinsave" style="margin-top:12px">'+(PINSET?'Mudar PIN':'Criar PIN')+'</button>'+
     (PINSET?'<button type="button" class="btn full red" id="rmpin">Remover PIN</button>':'')+
     '<div class="tgbox"><div style="font-size:15px;font-weight:700;color:#1f1a1a">Recuperar PIN pelo Telegram</div>'+
     '<div class="hint" style="margin-top:4px">Sempre ativo. Se esquecer o PIN, o botão "Esqueci o PIN" na TV envia esta mensagem para o seu Telegram: <b>Lembrete da senha da Tela de Boas Vindas da TV é: 1234</b> (um PIN novo, que você pode trocar aqui no painel). A TV precisa de internet.</div>'+
-    '<div style="font-size:14px;font-weight:700;margin-top:12px;color:#1f1a1a">Passo a passo</div>'+
+    '<details class="tip"><summary>Mostrar passo a passo</summary>'+
     '<ol class="hint" style="margin:6px 0 0;padding-left:20px;line-height:1.5">'+
     '<li>No Telegram, procure o usuário <b>@BotFather</b> ou toque no link: <a href="https://telegram.me/BotFather" target="_blank" rel="noopener">telegram.me/BotFather</a></li>'+
     '<li>Digite <b>/start</b> e envie. Para criar o seu bot, digite <b>/newbot</b>, digite um nome de usuário que termine em "bot" e envie.</li>'+
@@ -107,11 +131,11 @@ function build(){
     '<li>Digite <b>/mybots</b>, toque no usuário do seu bot, mande um <b>oi</b> e envie. Sem isso o bot não consegue falar com você.</li>'+
     '<li>Para descobrir o seu ID, procure o usuário <b>@userinfobot</b> no Telegram ou toque no link: <a href="https://t.me/userinfobot" target="_blank" rel="noopener">t.me/userinfobot</a>. Digite <b>/start</b> e envie.</li>'+
     '<li>Copie o número que aparece em <b>Id</b> e cole aqui no campo <b>ID</b>.</li>'+
-    '<li>Toque em <b>Salvar e testar Telegram</b>. Vai chegar uma mensagem de teste no seu Telegram.</li></ol>'+
+    '<li>Toque em <b>Salvar e testar Telegram</b>. Vai chegar uma mensagem de teste no seu Telegram.</li></ol></details>'+
     '<label for="tgt">Token</label><input id="tgt" type="text" autocomplete="off" placeholder="'+(TGCFG?'Token salvo (cole outro para trocar)':'Cole o token do @BotFather')+'">'+
     '<label for="tgc">ID</label><input id="tgc" type="text" inputmode="numeric" autocomplete="off" placeholder="'+(TGCFG?'Salvo (digite outro para trocar)':'Número do Id que o @userinfobot mostra')+'">'+
     '<button type="button" class="btn full" id="tgtest">Salvar e testar Telegram</button><div id="tgmsg" role="status" style="font-size:13px;margin-top:8px;min-height:18px"></div></div>',
-    'O PIN protege alterações do launcher (botão de ajustes na TV e este painel). Para trocar o PIN, digite o novo nos dois campos: ele é gravado assim que ficam iguais. Se esquecer, a TV gera um PIN novo e envia pelo Telegram e depois você pode trocá-lo aqui.');
+    'O PIN protege alterações do launcher (botão de ajustes na TV e este painel). Para trocar o PIN, digite o novo nos dois campos e toque em Mudar PIN. Se esquecer, a TV gera um PIN novo e envia pelo Telegram e depois você pode trocá-lo aqui.');
   P['Hospedagem']=card('Hospedagem',
     fld('Nome da sua Hospedagem','brand','brand','Ex.: Aluguel de Temporada')+upb('Enviar Logotipo','logo','logo','image/*','full')+
     '<div class="pv"><img data-prev="logo" src="'+esc(C.logo)+'" onerror="this.style.display=\'none\'" onload="this.style.display=\'\'"></div>'+
@@ -125,7 +149,7 @@ function build(){
     '<button type="button" class="btn full" id="wallup">Enviar</button>'+
     '<div id="vwarn" class="warn"></div><div id="thumbs"></div>'+
     '<div id="focus"><label>Área da imagem que deve aparecer mais</label><div class="fp"><div class="fpi"><img id="fpimg" alt=""><span id="dot"></span></div></div>'+
-    '<div class="hint">Toque na parte da imagem que você quer destacar. Abaixo a prévia na TV.</div><div class="tvp"><img id="fpprev" alt=""></div></div>'+
+    '<div class="hint" style="margin-top:6px">Toque na parte da imagem que você quer destacar.</div><details class="tip"><summary>Ver prévia na TV</summary><div class="tvp"><img id="fpprev" alt=""></div></details></div>'+
     fld('Link do vídeo no YouTube','yt','youtube','https://youtube.com/watch?v=...')+
     '<div class="hint">O vídeo carrega sem som e em qualidade HD (1080p).</div>'+
     '<label for="fit">Ajuste na tela</label><select id="fit" data-p="wallFit"><option value="cover">Preencher</option><option value="contain">Ajustar</option><option value="none">Centralizar</option></select>'+
@@ -135,11 +159,13 @@ function build(){
   P['Clima']=card('Clima',fld('Cidade','city','city','Ex.: Sua cidade'),'Define o clima mostrado na TV. Se deixar cidade em branco, o clima fica oculto na TV');
   P['Horários']=card('Horários','<div class="two"><div><label for="ci">Check-in</label><input id="ci" type="time" data-p="checkin" value="'+esc(C.checkin)+'"></div><div><label for="co">Check-out</label><input id="co" type="time" data-p="checkout" value="'+esc(C.checkout)+'"></div></div>');
   const QK={url:['Link (site, PDF, avaliação)','https://...','Cole o link. Para PDF, use o link de compartilhamento do Google Drive.'],wifi:['Wi-Fi (usa o cartão Wi-Fi)','','Usa o usuário e a senha do cartão Wi-Fi. O hóspede aponta a câmera e conecta sozinho.'],wa:['WhatsApp','5513999999999','Número com 55 + DDD, só números.'],ig:['Instagram','@seuusuario','Usuário do Instagram.']};
-  let q='';for(let i=0;i<5;i++){const k=get('qrs.'+i+'.kind')||'url',d=QK[k]||QK.url;q+=MV('qrs',i,5,'QR Code '+(i+1))+'<div class="r"><input id="qt'+i+'" type="text" aria-label="Título do QR code '+(i+1)+'" data-p="qrs.'+i+'.title" value="'+esc(get('qrs.'+i+'.title'))+'" placeholder="Título"></div><label for="qk'+i+'">Tipo</label><select id="qk'+i+'" data-p="qrs.'+i+'.kind" data-rb="1">'+Object.keys(QK).map(x=>'<option value="'+x+'"'+(x===k?' selected':'')+'>'+QK[x][0]+'</option>').join('')+'</select>'+(k==='wifi'?'':'<div class="r"><input id="qv'+i+'" type="text" aria-label="Conteúdo do QR code '+(i+1)+'" data-p="qrs.'+i+'.val" value="'+esc(get('qrs.'+i+'.val'))+'" placeholder="'+d[1]+'"></div>')+'<div class="hint">'+d[2]+'</div>'}
-  P['QR Codes']=card('QR Codes',q,'Se deixar o título em branco, o QR Code fica oculto na TV. Use as setas para mudar a ordem. A TV gera o QR Code sozinha: escolha o tipo e digite o link, não precisa enviar imagem.');
+  let q='';for(let i=0;i<SHQ;i++){const k=get('qrs.'+i+'.kind')||'url',d=QK[k]||QK.url;q+=MV('qrs',i,SHQ,'QR Code '+(i+1))+'<div class="r"><input id="qt'+i+'" type="text" aria-label="Título do QR code '+(i+1)+'" data-p="qrs.'+i+'.title" value="'+esc(get('qrs.'+i+'.title'))+'" placeholder="Título"></div><label for="qk'+i+'">Tipo</label><select id="qk'+i+'" data-p="qrs.'+i+'.kind" data-rb="1">'+Object.keys(QK).map(x=>'<option value="'+x+'"'+(x===k?' selected':'')+'>'+QK[x][0]+'</option>').join('')+'</select>'+(k==='wifi'?'':'<div class="r"><input id="qv'+i+'" type="text" aria-label="Conteúdo do QR code '+(i+1)+'" data-p="qrs.'+i+'.val" value="'+esc(get('qrs.'+i+'.val'))+'" placeholder="'+d[1]+'"></div>')+'<div class="hint">'+d[2]+'</div>'}
+  if(SHQ<5)q+='<button type="button" class="btn full" data-add="q" style="margin-top:14px">+ Adicionar QR Code</button>';
+  P['QR Codes']=card('QR Codes',q,'Se deixar o título em branco, o QR Code fica oculto na TV. Toque em + Adicionar QR Code para colocar mais (até 5). Use as setas para mudar a ordem. A TV gera o QR Code sozinha: escolha o tipo e digite o link, não precisa enviar imagem.');
   let nw='<label for="nsp">Velocidade da faixa</label><select id="nsp" data-p="newsSpeed"><option value="slow">Lenta</option><option value="mid">Média</option><option value="fast">Rápida</option></select>';
-  for(let i=0;i<10;i++)nw+=MV('news',i,10,'Notícia '+(i+1))+'<div class="r"><input type="text" aria-label="Notícia '+(i+1)+'" data-p="news.'+i+'.text" value="'+esc(get('news.'+i+'.text'))+'" placeholder="Digite a notícia"></div>';
-  P['Notícias']=card('Notícias',nw,'Se deixar alguma notícia em branco, fica oculta e se não cadastrar nenhuma, a faixa some da TV.');
+  for(let i=0;i<SHN;i++)nw+=MV('news',i,SHN,'Notícia '+(i+1))+'<div class="r"><input type="text" aria-label="Notícia '+(i+1)+'" data-p="news.'+i+'.text" value="'+esc(get('news.'+i+'.text'))+'" placeholder="Digite a notícia"></div>';
+  if(SHN<10)nw+='<button type="button" class="btn full" data-add="n" style="margin-top:14px">+ Adicionar notícia</button>';
+  P['Notícias']=card('Notícias',nw,'Toque em + Adicionar notícia para colocar mais (até 10). Se deixar alguma em branco, fica oculta e se não cadastrar nenhuma, a faixa some da TV.');
   let a='';
   for(let i=0;i<6;i++)a+=MV('apps',i,6,'App '+(i+1))+'<div class="r"><select id="ap'+i+'" aria-label="App '+(i+1)+'" data-p="apps.'+i+'.pkg" data-name="apps.'+i+'.name"><option value="">(nenhum)</option>'+APPS.map(x=>'<option value="'+esc(x.pkg)+'">'+esc(x.name)+'</option>').join('')+'</select>'+'</div>'+iconRow('apps.'+i+'.icon','apps','appicon','Padrão');
   P['Apps']=card('Apps',a,'Escolha o app e envie o ícone do banner no formato  transparente horizontal com canto arredondado (PNG transparente, 800x480). Sem ícone enviado, será usado o ícone do próprio app. Use as setas para mudar a ordem.');
@@ -264,6 +290,7 @@ function pick(acc,multi,cb){
   i.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(i);
   i.onchange=()=>{const fs=[...i.files];setTimeout(()=>i.remove(),60000);if(fs.length)cb(fs)};i.click();
 }
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('card')&&d.dataset.t)OPEN[d.dataset.t]=d.open?1:0},true);
 document.addEventListener('input',e=>{
   const t=e.target,p=t.dataset&&t.dataset.p;if(!p)return;
   set(p,(t.type==='number'||t.type==='range')?+t.value:t.value);touch();
@@ -275,6 +302,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.lib){openLib(...b.dataset.lib.split('|'));return}
   if(b.dataset.clr){set(b.dataset.clr,b.dataset.none?'none':'');build();touch();return}
+  if(b.dataset.add){touch();if(b.dataset.add==='q')SHQ=Math.min(5,SHQ+1);else SHN=Math.min(10,SHN+1);build();return}
   if(b.dataset.mv){
     const [k,i,d]=b.dataset.mv.split(':'),a=C[k],x=+i,y=x+ +d;
     if(y>=0&&y<a.length){const t=a[x];a[x]=a[y];a[y]=t;build();touch()}
@@ -292,6 +320,7 @@ document.addEventListener('click',async e=>{
     catch(x){$('#lmsg').textContent='Sem conexão com a TV.'}
     return;
   }
+  if(b.id==='pinsave'){pinCheck();return}
   if(b.id==='tgtest'){
     const t=$('#tgt').value.trim(),c=$('#tgc').value.trim(),m=$('#tgmsg');
     if((!t||!c)&&!TGCFG){m.style.color='#b3261e';m.textContent='Preencha o Token e o ID.';return}
@@ -370,13 +399,14 @@ function touch(){
 }
 async function pinCheck(){
   const p1=$('#pin1').value,p2=$('#pin2').value;
-  if(p1.length<4||p2.length<4)return;
+  if(!p1&&!p2){$('#msg').textContent='Digite o novo PIN nos dois campos.';return}
+  if(p1.length<4||p2.length<4){$('#msg').textContent='O PIN precisa ter 4 números.';return}
   if(!/^\d{4}$/.test(p1)){$('#msg').textContent='O PIN precisa ter 4 números.';return}
   if(p1!==p2){$('#msg').textContent='Os dois PINs não são iguais.';return}
   try{const r=await api('/api/pin',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify({pin:p1})});
-    if(r.ok){PINSET=true;$('#msg').textContent='PIN salvo.';build()}}catch(x){}
+    if(r.ok){PINSET=true;$('#msg').textContent='PIN alterado.';build()}}catch(x){}
 }
-document.addEventListener('input',e=>{if(e.target.id==='pin1'||e.target.id==='pin2')pinCheck()});
+
 async function doLogin(){
   const pin=$('#lpin').value;
   try{
