@@ -100,7 +100,7 @@ h1{margin:0;font-size:44px;line-height:54px;font-weight:700;color:rgba(255,255,2
 .div{width:2px;align-self:stretch;margin:0 52px;background:rgba(255,255,255,.3)}
 #qrbox{width:340px;height:340px;padding:22px;background:#fff;border-radius:34px;flex:none}
 #qrbox svg{width:100%;height:100%;display:block}
-#ver{position:absolute;right:100px;bottom:56px;font-size:22px;color:rgba(255,255,255,.55)}
+#ver{position:absolute;right:100px;bottom:48px;font-size:30px;font-weight:600;color:rgba(255,255,255,.9)}
 #upd{position:absolute;right:100px;bottom:92px;max-width:1500px;text-align:right;font-size:24px;line-height:1.3;color:#fff;background:rgba(255,255,255,.15);padding:10px 14px 10px 24px;border-radius:30px;display:none;align-items:center;gap:18px}#upd .qb{width:84px;height:84px;padding:6px;background:#fff;border-radius:10px;flex:none}#upd .qb svg{width:100%;height:100%;display:block}
 .cbot{display:flex;align-items:center;justify-content:center;margin-top:64px}
 .cb{display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:60px;font-size:34px;font-weight:600;height:100px;padding:0 56px}
@@ -169,6 +169,8 @@ h1{margin:0;font-size:44px;line-height:54px;font-weight:700;color:rgba(255,255,2
   <div id="ver">Versão</div><div id="upd"></div>
   <div class="cbot">
     <button class="cb" id="cfgclose"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>Fechar</button>
+    <button class="cb" id="cfgchk" style="margin-left:28px"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:14px"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5"/></svg>Buscar atualização</button>
+    <button class="cb" id="cfgupd" style="display:none;margin-left:28px"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:14px"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="cfgupdt">Atualizar agora</span></button>
   </div>
 </div></div>
 
@@ -342,15 +344,15 @@ async function checkUpdate(){
   try{lv=(await (await fetch('/api/version')).json()).v||''}catch(e){}
   try{
     const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/tags/Atualizado');
-    if(!r.ok)return {local:lv,newer:false};
+    if(!r.ok)return {local:lv,newer:false,err:true};
     const j=await r.json(),lo=vnum(lv),re=vnum(j.name||j.tag_name);
     const newer=!!(lo&&re&&(re[0]>lo[0]||(re[0]===lo[0]&&re[1]>lo[1])));
     return {local:lv,remote:re?re.join('.'):'',newer};
-  }catch(e){return {local:lv,newer:false}}
+  }catch(e){return {local:lv,newer:false,err:true}}
 }
 
 function openCfg(){
-  checkUpdate().then(u=>{if(u.local)$('ver').textContent='Versão '+u.local;const e=$('upd');if(u.newer){e.style.display='flex';let qs='';try{const q=qrcode(0,'M');q.addData('https://github.com/'+REPO+'/releases');q.make();qs=q.createSvgTag({cellSize:1,margin:0,scalable:true})}catch(x){}e.innerHTML='<span>Nova versão '+u.remote+' disponível, baixe pelo código '+DLCODE+' no Downloader ou direto pelo Github (QR Code ao lado)</span><div class="qb">'+qs+'</div>'}else e.style.display='none'});
+  runCheck(false);
   const ip=A?A.ip():'';
   const url='http://'+(ip||location.hostname)+':8080/';
   $('url').textContent=url.replace(/\/$/,'');
@@ -359,6 +361,30 @@ function openCfg(){
   clearInterval(watch);seenNow().then(v=>{seen0=v});
   watch=setInterval(async()=>{const v=await seenNow();if(seen0!==null&&v!==null&&v!==seen0)closeCfg()},2000);
 }
+async function runCheck(manual){
+  const e=$('upd'),b=$('cfgchk');
+  if(manual){e.style.display='flex';e.innerHTML='<span id="updmsg">Buscando atualização...</span>';b.disabled=true}
+  else{$('cfgupd').style.display='none';e.style.display='none'}
+  const u=await checkUpdate();b.disabled=false;
+  if(u.local)$('ver').textContent='Versão '+u.local;
+  if(u.newer){e.style.display='flex';e.innerHTML='<span id="updmsg">Nova versão '+u.remote+' disponível. Selecione Atualizar agora.</span>';$('cfgupd').style.display='flex';$('cfgupdt').textContent='Atualizar para '+u.remote;if(manual)$('cfgupd').focus()}
+  else if(manual){$('cfgupd').style.display='none';e.style.display='flex';e.innerHTML='<span id="updmsg">'+(u.err?'Não consegui verificar. Confira a internet da TV.':'Você já está na versão mais recente ('+esc(u.local)+').')+'</span>'}
+}
+$('cfgchk').onclick=()=>{if(!updBusy)runCheck(true)};
+let updBusy=false;
+$('cfgupd').onclick=async()=>{
+  if(updBusy)return;updBusy=true;const m=()=>$('updmsg');
+  try{m().textContent='Iniciando...';await fetch('/api/update',{method:'POST'})}catch(e){m().textContent='Não consegui iniciar a atualização.';updBusy=false;return}
+  for(let i=0;i<240;i++){
+    await new Promise(r=>setTimeout(r,1500));
+    let st;try{st=await(await fetch('/api/updatestatus',{cache:'no-store'})).json()}catch(e){return}
+    if(st.state==='baixando')m().textContent='Baixando a atualização '+st.pct+'%...';
+    else if(st.state==='confirmar')m().textContent=st.msg||'Confirme a instalação.';
+    else if(st.state==='permissao'||st.state==='erro'){m().textContent=st.msg;updBusy=false;return}
+    else if(st.state==='idle'&&i>2){updBusy=false;return}
+  }
+  updBusy=false;
+};
 function closeCfg(){
   if($('cfg').style.display!=='block')return;
   $('cfg').style.display='none';clearInterval(watch);trap(false);

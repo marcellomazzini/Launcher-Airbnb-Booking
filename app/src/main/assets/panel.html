@@ -67,12 +67,12 @@ input[type=range]{width:100%;height:32px;margin-top:4px}
 .swb input:checked~.kn{left:25px}
 .tgw{font-size:13px;color:#8a4b00;background:#fff4e0;border-radius:8px;padding:8px 10px;margin-top:10px}
 .seg{display:flex;margin-top:8px;padding:4px;border-radius:12px;background:#ece7e2}.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:#5c534e;font-size:15px;font-weight:600}.seg button.on{background:#1d5a2c;color:#fff;font-weight:700}
-#ver{text-align:center;font-size:12px;color:#5c534e;padding:4px 0 16px}
+#ver{text-align:center;font-size:15px;font-weight:600;color:#5c534e;padding:4px 0 16px}
 </style></head><body>
-<h1>Painel Tela de Boas Vindas</h1><div id="upd" class="warn"></div>
+<h1>Painel Tela de Boas Vindas <span id="vtop" style="font-size:14px;font-weight:600;color:#5c534e"></span></h1><div id="upd" class="warn"></div>
 <div id="lock"><div class="card"><h2>Área do Anfitrião</h2><div class="hint">Digite o PIN para continuar.</div><label for="lpin">PIN</label><input id="lpin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" style="display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border:1px solid #b9afa8;border-radius:10px;font-size:16px"><button type="button" class="btn full" id="lgo">Entrar</button><button type="button" class="btn full" id="lforgot" style="display:none">Esqueci o PIN (enviar pelo Telegram)</button><div id="lmsg" role="alert" style="font-size:14px;color:#b3261e;margin-top:10px;min-height:20px"></div></div></div>
 <div id="app"></div>
-<div id="msg" role="status"></div><div id="ver">Versão</div>
+<div id="msg" role="status"></div><div id="ver"><span id="vt">Versão</span> · <a href="#" id="chk">Buscar atualização</a></div>
 <script>
 const D={city:'',guest:'',checkin:'14:00',checkout:'12:00',logo:'',wallMode:'image',wall:[],wallThumb:'',wallFit:'cover',wallPosX:50,wallPosY:50,brand:'',wallDim:40,wallBlur:0,wallSecs:10,youtube:'',news:[],newsSpeed:'slow',
  qrs:[{},{},{},{},{}],apps:[{},{},{},{},{},{}],contacts:[{},{},{}],wifi:{user:'',pass:''}};
@@ -385,11 +385,11 @@ async function checkUpdate(){
   try{lv=(await (await fetch('/api/version')).json()).v||''}catch(e){}
   try{
     const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/tags/Atualizado');
-    if(!r.ok)return {local:lv,newer:false};
+    if(!r.ok)return {local:lv,newer:false,err:true};
     const j=await r.json(),lo=vnum(lv),re=vnum(j.name||j.tag_name);
     const newer=!!(lo&&re&&(re[0]>lo[0]||(re[0]===lo[0]&&re[1]>lo[1])));
     return {local:lv,remote:re?re.join('.'):'',newer};
-  }catch(e){return {local:lv,newer:false}}
+  }catch(e){return {local:lv,newer:false,err:true}}
 }
 
 async function doUpdate(){
@@ -405,10 +405,14 @@ async function doUpdate(){
     else if(st.state==='idle'&&i>2){m.textContent=' Instalado. Recarregue esta página.';return}
   }
 }
-checkUpdate().then(u=>{
-  if(u.local)$('#ver').textContent='Versão '+u.local;
+function showUpd(u,manual){
+  if(u.local){$('#vt').textContent='Versão '+u.local;$('#vtop').textContent='v'+u.local}
+  const e=$('#upd');
   if(u.newer){const e=$('#upd');e.style.display='block';e.innerHTML='Nova versão <b>'+u.remote+'</b> disponível. Atualize por aqui ou baixe pelo código <b>'+DLCODE+'</b> no Downloader ou direto pelo <a href="https://github.com/'+REPO+'/releases" target="_blank" style="color:#fff">Github</a>.<div style="margin-top:8px"><button id="updbtn" style="background:#fff;color:#7b1e3a;border:0;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px">Atualizar agora</button> <span id="updmsg"></span></div>';$('#updbtn').onclick=doUpdate}
-});
+  else{e.style.display='none';if(manual)$('#vt').textContent='Versão '+(u.local||'')+(u.err?' (não consegui verificar, confira a internet)':' (já é a mais recente)')}
+}
+checkUpdate().then(u=>showUpd(u,false));
+$('#chk').onclick=async ev=>{ev.preventDefault();const l=ev.target;l.textContent='Buscando...';const u=await checkUpdate();l.textContent='Buscar atualização';showUpd(u,true)};
 async function start(){
   const saved=await(await api('/api/config')).json();
   C=Object.assign({},D,saved);
