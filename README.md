@@ -124,28 +124,23 @@ Gere o APK novo (Build) e instale por cima do anterior. As configurações e fot
 ## Recuperar o PIN pelo Telegram (passo a passo)
 O app não guarda o PIN de forma legível. Se você esquecer, a TV gera um PIN novo e envia para o seu Telegram.
 
-**Criar o bot (uma vez, uns 2 minutos)**
-1. No Telegram, procure por @BotFather e abra a conversa.
-2. Mande /newbot. Escolha um nome (ex.: Minha TV) e um usuário que termine em "bot" (ex.: minha_tv_bot).
-3. O BotFather responde com o token, um texto parecido com 123456789:AAE-abc... Copie esse texto.
-4. Abra o seu bot (link que o BotFather enviou) e mande qualquer mensagem, como "oi". Sem isso o bot não consegue falar com você.
-
-**Descobrir o seu Chat ID**
-5. Procure por @userinfobot, toque em Iniciar. Ele responde com o seu "Id" (um número, ex.: 123456789). Esse é o seu Chat ID.
-
-**Configurar no painel (celular)**
-6. Abra o painel, no card "Segurança do anfitrião". Crie o PIN de 4 números.
-7. Em "Recuperar PIN pelo Telegram": cole o Token do bot e digite o seu Chat ID.
-8. Toque em "Salvar e testar Telegram". Deve chegar uma mensagem de teste no seu Telegram.
-9. O recurso fica sempre ativo depois que o token e o Chat ID estão salvos. A mensagem enviada é: "Lembrete da senha da Tela de Boas Vindas da TV é: (PIN)". Depois de entrar, troque o PIN no painel se quiser.
+**Passo a passo (uns 3 minutos, uma vez só)**
+1. No Telegram, procure o usuário **@BotFather** ou toque no link: [telegram.me/BotFather](https://telegram.me/BotFather)
+2. Digite `/start` e envie. Para criar o seu bot, digite `/newbot`, digite um nome de usuário que termine em "bot" e envie.
+3. Copie o **token** que o BotFather gerou e cole aqui no campo **Token** do painel (card "Segurança do anfitrião", em "Recuperar PIN pelo Telegram"). Não compartilhe esse token com ninguém.
+4. Digite `/mybots`, toque no usuário do seu bot, mande um "oi" e envie. Sem isso o bot não consegue falar com você.
+5. Para descobrir o seu ID, procure o usuário **@userinfobot** no Telegram ou toque no link: [t.me/userinfobot](https://t.me/userinfobot). Digite `/start` e envie.
+6. Copie o número que aparece em **Id** e cole aqui no campo **ID** do painel.
+7. Toque em **Salvar e testar Telegram**. Vai chegar uma mensagem de teste no seu Telegram.
+8. O recurso fica sempre ativo depois que o token e o ID estão salvos. A mensagem enviada é: "Lembrete da senha da Tela de Boas Vindas da TV é: (PIN)". Depois de entrar, troque o PIN no painel se quiser.
 
 **Quando esquecer o PIN**
-10. Na tela de PIN da TV (ou na tela de login do painel), toque em "Esqueci o PIN". O novo PIN chega no Telegram em segundos. A TV precisa de internet. Só dá para pedir um novo a cada 1 minuto.
+9. Na tela de PIN da TV (ou na tela de login do painel), toque em "Esqueci o PIN". O novo PIN chega no Telegram em segundos. A TV precisa de internet. Só dá para pedir um novo a cada 1 minuto.
 
 **Problemas comuns**
-- "O Telegram recusou": confira o token (sem espaços) e o Chat ID, e se você mandou "oi" para o bot.
+- "O Telegram recusou": confira o token (sem espaços) e o ID, e se você mandou "oi" para o bot.
 - "Sem internet": a TV precisa estar online.
-- O bot não envia para @usuário, só para o número (Chat ID).
+- O ID é um número (o Id do @userinfobot). O @ do seu bot ou o seu @ de usuário não funcionam como ID.
 - Quem aperta "Esqueci o PIN" na TV faz o PIN mudar. O hóspede não vê o novo PIN, mas você terá que ler no Telegram.
 
 ## Nome do APK, nome e ícone do app

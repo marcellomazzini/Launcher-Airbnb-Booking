@@ -99,9 +99,17 @@ function build(){
     (PINSET?'<button type="button" class="btn full red" id="rmpin">Remover PIN</button>':'')+
     '<div class="tgbox"><div style="font-size:15px;font-weight:700;color:#1f1a1a">Recuperar PIN pelo Telegram</div>'+
     '<div class="hint" style="margin-top:4px">Sempre ativo. Se esquecer o PIN, o botão "Esqueci o PIN" na TV envia esta mensagem para o seu Telegram: <b>Lembrete da senha da Tela de Boas Vindas da TV é: 1234</b> (um PIN novo, que você pode trocar aqui no painel). A TV precisa de internet.</div>'+
-    '<label for="tgt">Token do bot</label><input id="tgt" type="text" autocomplete="off" placeholder="'+(TGCFG?'Token salvo (cole outro para trocar)':'Cole o token do @BotFather')+'">'+
-    '<label for="tgc">Seu Telegram (Chat ID)</label><input id="tgc" type="text" inputmode="numeric" autocomplete="off" placeholder="'+(TGCFG?'Salvo (digite outro para trocar)':'Número que o @userinfobot mostra')+'">'+
-    '<div class="hint" style="margin-top:6px">O bot só consegue enviar para o número do chat. Para descobrir o seu, mande uma mensagem ao @userinfobot. Passo a passo no README.</div>'+
+    '<div style="font-size:14px;font-weight:700;margin-top:12px;color:#1f1a1a">Passo a passo</div>'+
+    '<ol class="hint" style="margin:6px 0 0;padding-left:20px;line-height:1.5">'+
+    '<li>No Telegram, procure o usuário <b>@BotFather</b> ou toque no link: <a href="https://telegram.me/BotFather" target="_blank" rel="noopener">telegram.me/BotFather</a></li>'+
+    '<li>Digite <b>/start</b> e envie. Para criar o seu bot, digite <b>/newbot</b>, digite um nome de usuário que termine em "bot" e envie.</li>'+
+    '<li>Copie o <b>token</b> que o BotFather gerou e cole aqui no campo <b>Token</b> do painel.</li>'+
+    '<li>Digite <b>/mybots</b>, toque no usuário do seu bot, mande um <b>oi</b> e envie. Sem isso o bot não consegue falar com você.</li>'+
+    '<li>Para descobrir o seu ID, procure o usuário <b>@userinfobot</b> no Telegram ou toque no link: <a href="https://t.me/userinfobot" target="_blank" rel="noopener">t.me/userinfobot</a>. Digite <b>/start</b> e envie.</li>'+
+    '<li>Copie o número que aparece em <b>Id</b> e cole aqui no campo <b>ID</b>.</li>'+
+    '<li>Toque em <b>Salvar e testar Telegram</b>. Vai chegar uma mensagem de teste no seu Telegram.</li></ol>'+
+    '<label for="tgt">Token</label><input id="tgt" type="text" autocomplete="off" placeholder="'+(TGCFG?'Token salvo (cole outro para trocar)':'Cole o token do @BotFather')+'">'+
+    '<label for="tgc">ID</label><input id="tgc" type="text" inputmode="numeric" autocomplete="off" placeholder="'+(TGCFG?'Salvo (digite outro para trocar)':'Número do Id que o @userinfobot mostra')+'">'+
     '<button type="button" class="btn full" id="tgtest">Salvar e testar Telegram</button><div id="tgmsg" role="status" style="font-size:13px;margin-top:8px;min-height:18px"></div></div>',
     'O PIN protege alterações do launcher (botão de ajustes na TV e este painel). Para trocar o PIN, digite o novo nos dois campos: ele é gravado assim que ficam iguais. Se esquecer, a TV gera um PIN novo e envia pelo Telegram e depois você pode trocá-lo aqui.');
   P['Hospedagem']=card('Hospedagem',
@@ -286,7 +294,7 @@ document.addEventListener('click',async e=>{
   }
   if(b.id==='tgtest'){
     const t=$('#tgt').value.trim(),c=$('#tgc').value.trim(),m=$('#tgmsg');
-    if((!t||!c)&&!TGCFG){m.style.color='#b3261e';m.textContent='Preencha o token e o chat ID.';return}
+    if((!t||!c)&&!TGCFG){m.style.color='#b3261e';m.textContent='Preencha o Token e o ID.';return}
     m.style.color='#5c534e';m.textContent='Testando...';
     try{
       const body={};if(t)body.token=t;if(c)body.chat=c;
