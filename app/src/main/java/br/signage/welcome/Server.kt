@@ -40,6 +40,22 @@ class Server(private val ctx: Context) : NanoHTTPD(8080) {
         return synchronized(tokens) { tokens.contains(t) }
     }
 
+    private fun brandJson(): JSONObject {
+        val o = JSONObject()
+        try {
+            if (cfgFile.exists()) {
+                val c = JSONObject(cfgFile.readText())
+                o.put("logo", c.optString("logo"))
+                o.put("brand", c.optString("brand"))
+                val w = c.optJSONArray("wall")
+                var u = if (w != null && w.length() > 0) w.optString(0) else ""
+                if (Regex("\\.(mp4|webm|mkv|mov|m4v)(\\?.*)?$", RegexOption.IGNORE_CASE).containsMatchIn(u)) u = c.optString("wallThumb")
+                o.put("wall", u)
+            }
+        } catch (e: Exception) {}
+        return o
+    }
+
     private fun denied(): Response = newFixedLengthResponse(
         Response.Status.UNAUTHORIZED, "application/json; charset=utf-8", "{\"error\":\"pin\"}")
 
@@ -187,7 +203,7 @@ class Server(private val ctx: Context) : NanoHTTPD(8080) {
                     page("panel.html")
                 }
                 uri == "/api/status" ->
-                    json(JSONObject().put("pinSet", pinSet()).put("tgSet", tgSet()).put("tgCfg", tgCfg()).put("seen", seen).put("auth", authed(session)).toString())
+                    json(JSONObject().put("pinSet", pinSet()).put("tgSet", tgSet()).put("tgCfg", tgCfg()).put("seen", seen).put("auth", authed(session)).put("brand", brandJson()).toString())
                 uri == "/api/login" && session.method == Method.POST -> login(session)
                 uri == "/api/forgot" && session.method == Method.POST -> forgot()
                 uri == "/api/tg" && session.method == Method.POST ->
