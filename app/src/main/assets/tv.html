@@ -485,5 +485,5 @@ function qrBox(q,c){
 }
 
 function homeCheck(){checkUpdate().then(u=>{const h=$('hupd');if(u&&u.newer){h.textContent=tr('Nova versão')+' '+u.remote+' '+tr('disponível. Abra os Ajustes e toque em Atualizar.');h.style.display='block'}else h.style.display='none'}).catch(()=>{})}
-setTimeout(homeCheck,15000);setInterval(homeCheck,6*3600*1000);
+setTimeout(homeCheck,5000);setInterval(homeCheck,30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(homeCheck,2000)});
 </script></body></html>

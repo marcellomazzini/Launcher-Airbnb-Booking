@@ -199,7 +199,7 @@ function build(){
     P['G1']=grp('Hospedagem',[['Hospedagem','Nome e logo'],['Clima','Clima']]);
     P['G2']=grp('Hóspede',[['Hóspede','Dados'],['Horários','Horários']]);
     P['G3']=grp('Configurações',[[0,'Atualizações','<div class="hint" style="margin-top:6px"><span id="vt">Versão</span></div><button type="button" class="btn full" id="chk">Buscar atualização</button>'],['Segurança do Anfitrião','Segurança do Anfitrião'],['Tela Inicial Padrão','Tela Inicial Padrão']]);
-    h=['G2','G1','Wi-Fi','Notícias','QR Codes','Papel de Parede','Apps','Contatos','G3'].map(k=>P[k]).join('');
+    h=['G2','G1','Wi-Fi','Notícias','Contatos','QR Codes','Papel de Parede','Apps','G3'].map(k=>P[k]).join('');
   $('#app').innerHTML=h;
   if(LASTU)showUpd(LASTU,false);
   document.querySelectorAll('select[data-p]').forEach(s=>{s.value=get(s.dataset.p)||''});
