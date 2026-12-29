@@ -23,7 +23,8 @@ jobs:
           fi
           if [ -s branding/logo.png ] && command -v convert >/dev/null; then
             R=app/src/main/res/drawable-nodpi
-            convert -size 512x512 xc:none -fill black -draw "roundrectangle 0,0,511,511,96,96" \( branding/logo.png -resize 400x400 \) -gravity center -composite $R/ic_launcher.png
+            mkdir -p app/src/main/res/drawable-xhdpi
+            convert -size 320x320 xc:'#5A5A5A' \( branding/logo.png -resize 256x256 -fill white -colorize 100 \) -gravity center -composite app/src/main/res/drawable-xhdpi/ic_launcher.png
             convert -size 640x360 xc:black \( branding/logo.png -resize 520x260 \) -gravity center -composite $R/ic_banner.png
           fi
       - name: Chave de assinatura fixa (se os Secrets existirem)
