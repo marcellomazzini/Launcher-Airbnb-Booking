@@ -56,6 +56,8 @@ details.card>summary::after{content:'';width:9px;height:9px;border-right:2px sol
 details.card[open]>summary::after{transform:rotate(-135deg)}
 details.card[open]{padding-bottom:14px}
 details.card[open]>summary{border-bottom:1px solid #eee6e0;margin-bottom:4px}
+h3.sub{font-size:14px;margin:16px 0 0;padding-top:12px;border-top:1px solid #eee6e0;color:#1f1a1a}
+details.card>summary+h3.sub{border-top:0;padding-top:0;margin-top:8px}
 details.tip{margin-top:8px}
 details.tip>summary{list-style:none;cursor:pointer;display:inline-block;font-size:13px;color:#1d4ed8;font-weight:600;min-height:28px;line-height:28px}
 details.tip>summary::-webkit-details-marker{display:none}
@@ -90,7 +92,7 @@ input[type=text],input[type=password],input[type=time],input[type=number],select
 <h1>Painel Tela de Boas Vindas <span id="vtop" style="font-size:14px;font-weight:600;color:#5c534e"></span></h1><div id="upd" class="warn"></div>
 <div id="lock"><div class="card"><h2>Área do Anfitrião</h2><div class="hint">Digite o PIN para continuar.</div><label for="lpin">PIN</label><input id="lpin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" style="display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border:1px solid #b9afa8;border-radius:10px;font-size:16px"><button type="button" class="btn full" id="lgo">Entrar</button><button type="button" class="btn full" id="lforgot" style="display:none">Esqueci o PIN (enviar pelo Telegram)</button><div id="lmsg" role="alert" style="font-size:14px;color:#b3261e;margin-top:10px;min-height:20px"></div></div></div>
 <div id="app"></div>
-<div id="msg" role="status"></div><div id="ver"><span id="vt">Versão</span> · <a href="#" id="chk">Buscar atualização</a></div>
+<div id="msg" role="status"></div>
 <script>
 const D={city:'',guest:'',checkin:'14:00',checkout:'12:00',logo:'',wallMode:'image',wall:[],wallThumb:'',wallFit:'cover',wallPosX:50,wallPosY:50,brand:'',wallDim:40,wallBlur:0,wallSecs:10,youtube:'',news:[],newsSpeed:'slow',
  qrs:[{},{},{},{},{}],apps:[{},{},{},{},{},{}],contacts:[{},{},{}],wifi:{user:'',pass:''}};
@@ -103,7 +105,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const get=p=>p.split('.').reduce((o,k)=>o&&o[k],C);
 const set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],C)[l]=v};
 let OPEN={'Hospedagem':1};
-const card=(t,b,h)=>'<details class="card" data-t="'+t+'"'+(OPEN[t]?' open':'')+'><summary>'+t+'</summary>'+(h?'<details class="tip"><summary>Mostrar dica</summary><div class="hint">'+h+'</div></details>':'')+b+'</details>';
+const card=(t,b,h)=>'<details class="card" data-t="'+t+'"'+(OPEN[t]?' open':'')+'><summary>'+t+'</summary>'+(h?'<div class="hint">'+h+'</div>':'')+b+'</details>';
 const fld=(l,id,p,ph,type)=>'<label for="'+id+'">'+l+'</label><input id="'+id+'" type="'+(type||'text')+'" data-p="'+p+'" value="'+esc(get(p))+'" placeholder="'+(ph||'')+'">';
 const upb=(t,p,slot,acc,cls)=>'<button type="button" class="btn '+(cls||'')+'" data-up="'+p+'" data-slot="'+slot+'" data-acc="'+acc+'">'+t+'</button>';
 const row=(l,id,p,ph,btn)=>'<label for="'+id+'">'+l+'</label><div class="r"><input id="'+id+'" type="text" data-p="'+p+'" value="'+esc(get(p))+'" placeholder="'+ph+'">'+btn+'</div>';
@@ -123,7 +125,7 @@ function build(){
     (PINSET?'<button type="button" class="btn full red" id="rmpin">Remover PIN</button>':'')+
     '<div class="tgbox"><div style="font-size:15px;font-weight:700;color:#1f1a1a">Recuperar PIN pelo Telegram</div>'+
     '<div class="hint" style="margin-top:4px">Sempre ativo. Se esquecer o PIN, o botão "Esqueci o PIN" na TV envia esta mensagem para o seu Telegram: <b>Lembrete da senha da Tela de Boas Vindas da TV é: 1234</b> (um PIN novo, que você pode trocar aqui no painel). A TV precisa de internet.</div>'+
-    '<details class="tip"><summary>Mostrar passo a passo</summary>'+
+    '<div style="font-size:14px;font-weight:700;margin-top:12px;color:#1f1a1a">Passo a passo</div>'+
     '<ol class="hint" style="margin:6px 0 0;padding-left:20px;line-height:1.5">'+
     '<li>No Telegram, procure o usuário <b>@BotFather</b> ou toque no link: <a href="https://telegram.me/BotFather" target="_blank" rel="noopener">telegram.me/BotFather</a></li>'+
     '<li>Digite <b>/start</b> e envie. Para criar o seu bot, digite <b>/newbot</b>, digite um nome de usuário que termine em "bot" e envie.</li>'+
@@ -131,7 +133,7 @@ function build(){
     '<li>Digite <b>/mybots</b>, toque no usuário do seu bot, mande um <b>oi</b> e envie. Sem isso o bot não consegue falar com você.</li>'+
     '<li>Para descobrir o seu ID, procure o usuário <b>@userinfobot</b> no Telegram ou toque no link: <a href="https://t.me/userinfobot" target="_blank" rel="noopener">t.me/userinfobot</a>. Digite <b>/start</b> e envie.</li>'+
     '<li>Copie o número que aparece em <b>Id</b> e cole aqui no campo <b>ID</b>.</li>'+
-    '<li>Toque em <b>Salvar e testar Telegram</b>. Vai chegar uma mensagem de teste no seu Telegram.</li></ol></details>'+
+    '<li>Toque em <b>Salvar e testar Telegram</b>. Vai chegar uma mensagem de teste no seu Telegram.</li></ol>'+
     '<label for="tgt">Token</label><input id="tgt" type="text" autocomplete="off" placeholder="'+(TGCFG?'Token salvo (cole outro para trocar)':'Cole o token do @BotFather')+'">'+
     '<label for="tgc">ID</label><input id="tgc" type="text" inputmode="numeric" autocomplete="off" placeholder="'+(TGCFG?'Salvo (digite outro para trocar)':'Número do Id que o @userinfobot mostra')+'">'+
     '<button type="button" class="btn full" id="tgtest">Salvar e testar Telegram</button><div id="tgmsg" role="status" style="font-size:13px;margin-top:8px;min-height:18px"></div></div>',
@@ -149,7 +151,7 @@ function build(){
     '<button type="button" class="btn full" id="wallup">Enviar</button>'+
     '<div id="vwarn" class="warn"></div><div id="thumbs"></div>'+
     '<div id="focus"><label>Área da imagem que deve aparecer mais</label><div class="fp"><div class="fpi"><img id="fpimg" alt=""><span id="dot"></span></div></div>'+
-    '<div class="hint" style="margin-top:6px">Toque na parte da imagem que você quer destacar.</div><details class="tip"><summary>Ver prévia na TV</summary><div class="tvp"><img id="fpprev" alt=""></div></details></div>'+
+    '<div class="hint" style="margin-top:6px">Toque na parte da imagem que você quer destacar. Abaixo a prévia na TV.</div><div class="tvp"><img id="fpprev" alt=""></div></div>'+
     fld('Link do vídeo no YouTube','yt','youtube','https://youtube.com/watch?v=...')+
     '<div class="hint">O vídeo carrega sem som e em qualidade HD (1080p).</div>'+
     '<label for="fit">Ajuste na tela</label><select id="fit" data-p="wallFit"><option value="cover">Preencher</option><option value="contain">Ajustar</option><option value="none">Centralizar</option></select>'+
@@ -178,8 +180,14 @@ function build(){
     '<button type="button" class="btn full" id="defset">Deixar este tela inicial como padrão</button>'+
     '<button type="button" class="btn full" id="deffac">Voltar a Tela Inicial de fábrica</button>',
     'A TV vai abrir a tela de escolha do Android. Use o controle remoto da TV para confirmar. Se nada aparecer, vá em: Configurações, Apps, Apps padrão, Tela inicial. Na Amazon Fire TV, o botão pode não funcionar, ele costuma bloquear launchers de terceiros.');
-    h=['Hospedagem','Hóspede','Clima','Horários','Papel de Parede','QR Codes','Notícias','Apps','Contatos','Wi-Fi','Segurança do Anfitrião','Tela Inicial Padrão (Em Teste)'].map(k=>P[k]).join('');
+    const inner=s=>s.replace(/^<details[^>]*><summary>[^<]*<\/summary>/,'').replace(/<\/details>$/,'');
+    const grp=(t,subs)=>'<details class="card" data-t="'+t+'"'+(OPEN[t]?' open':'')+'><summary>'+t+'</summary>'+subs.map(s=>'<h3 class="sub">'+s[1]+'</h3>'+(s[0]?inner(P[s[0]]):s[2])).join('')+'</details>';
+    P['G1']=grp('Hospedagem',[['Hospedagem','Nome e logo'],['Clima','Clima'],['Contatos','Contatos']]);
+    P['G2']=grp('Hóspede',[['Hóspede','Dados'],['Horários','Horários']]);
+    P['G3']=grp('Configurações',[[0,'Atualizações','<div class="hint" style="margin-top:6px"><span id="vt">Versão</span> · <a href="#" id="chk">Buscar atualização</a></div>'],['Segurança do Anfitrião','Segurança do Anfitrião'],['Tela Inicial Padrão (Em Teste)','Tela Inicial Padrão (Em Teste)']]);
+    h=['G1','G2','Papel de Parede','QR Codes','Notícias','Apps','Wi-Fi','G3'].map(k=>P[k]).join('');
   $('#app').innerHTML=h;
+  if(LASTU)showUpd(LASTU,false);
   document.querySelectorAll('select[data-p]').forEach(s=>{s.value=get(s.dataset.p)||''});
   refreshWall();
 }
@@ -443,14 +451,16 @@ async function doUpdate(){
     else if(st.state==='idle'&&i>2){m.textContent=' Instalado. Recarregue esta página.';return}
   }
 }
+let LASTU=null;
 function showUpd(u,manual){
-  if(u.local){$('#vt').textContent='Versão '+u.local;$('#vtop').textContent='v'+u.local}
+  LASTU=u;
+  if(u.local){if($('#vt'))$('#vt').textContent='Versão '+u.local;$('#vtop').textContent='v'+u.local}
   const e=$('#upd');
   if(u.newer){const e=$('#upd');e.style.display='block';e.innerHTML='Nova versão <b>'+u.remote+'</b> disponível. Atualize por aqui ou baixe pelo código <b>'+DLCODE+'</b> no Downloader ou direto pelo <a href="https://github.com/'+REPO+'/releases" target="_blank" style="color:#fff">Github</a>.<div style="margin-top:8px"><button id="updbtn" style="background:#fff;color:#7b1e3a;border:0;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px">Atualizar agora</button> <span id="updmsg"></span></div>';$('#updbtn').onclick=doUpdate}
-  else{e.style.display='none';if(manual)$('#vt').textContent='Versão '+(u.local||'')+(u.err?' (não consegui verificar, confira a internet)':' (já é a mais recente)')}
+  else{e.style.display='none';if(manual&&$('#vt'))$('#vt').textContent='Versão '+(u.local||'')+(u.err?' (não consegui verificar, confira a internet)':' (já é a mais recente)')}
 }
 checkUpdate().then(u=>showUpd(u,false));
-$('#chk').onclick=async ev=>{ev.preventDefault();const l=ev.target;l.textContent='Buscando...';const u=await checkUpdate();l.textContent='Buscar atualização';showUpd(u,true)};
+document.addEventListener('click',async ev=>{if(ev.target.id!=='chk')return;ev.preventDefault();const l=ev.target;l.textContent='Buscando...';const u=await checkUpdate();l.textContent='Buscar atualização';showUpd(u,true)});
 async function start(){
   const saved=await(await api('/api/config')).json();
   C=Object.assign({},D,saved);
