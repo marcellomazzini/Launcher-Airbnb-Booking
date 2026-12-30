@@ -42,6 +42,7 @@ class Server(private val ctx: Context) : NanoHTTPD(8080) {
 
     private fun brandJson(): JSONObject {
         val o = JSONObject()
+        o.put("wall", "/lib/wallpaper.jpg")
         try {
             if (cfgFile.exists()) {
                 val c = JSONObject(cfgFile.readText())
@@ -50,7 +51,7 @@ class Server(private val ctx: Context) : NanoHTTPD(8080) {
                 val w = c.optJSONArray("wall")
                 var u = if (w != null && w.length() > 0) w.optString(0) else ""
                 if (Regex("\\.(mp4|webm|mkv|mov|m4v)(\\?.*)?$", RegexOption.IGNORE_CASE).containsMatchIn(u)) u = c.optString("wallThumb")
-                o.put("wall", u)
+                if (u.isNotBlank()) o.put("wall", u)
             }
         } catch (e: Exception) {}
         return o

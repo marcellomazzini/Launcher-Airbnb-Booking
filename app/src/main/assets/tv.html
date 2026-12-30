@@ -281,7 +281,7 @@ function setWall(c){
   }
 }
 function setNews(c){
-  const items=(c.news||[]).filter(n=>n&&String(n.text||'').trim()).slice(0,10).map(n=>tr(String(n.text).trim()));
+  const items=(c.news||[]).filter(n=>n&&String(n.text||'').trim()).map(n=>tr(String(n.text).trim()));
   const speed={slow:60,mid:100,fast:160}[c.newsSpeed||'slow']||60;
   const lbl=tr('Notícias').toUpperCase();
   const key=JSON.stringify([items,speed,lbl]);

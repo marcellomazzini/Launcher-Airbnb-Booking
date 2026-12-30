@@ -56,6 +56,7 @@ details.card>summary::after{content:'';width:9px;height:9px;border-right:2px sol
 details.card[open]>summary::after{transform:rotate(-135deg)}
 details.card[open]{padding-bottom:14px}
 details.card[open]>summary{border-bottom:1px solid #eee6e0;margin-bottom:4px}
+#tgmsg:empty{display:none}
 h3.sub{font-size:14px;margin:16px 0 0;padding-top:12px;border-top:1px solid #eee6e0;color:#1f1a1a}
 details.card>summary+h3.sub{border-top:0;padding-top:0;margin-top:8px}
 details.tip{margin-top:8px}
@@ -72,11 +73,12 @@ input[type=text],input[type=password],input[type=time],input[type=number],select
 .lcard{position:relative;max-width:340px;margin:0 auto;top:50%;transform:translateY(-50%);padding:34px 28px 30px;text-align:center;color:#fff;border-radius:22px;background:linear-gradient(rgba(70,110,160,.38),rgba(30,60,100,.34));border:1px solid rgba(255,255,255,.22);box-shadow:0 20px 50px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .lcirc{width:104px;height:104px;margin:0 auto 22px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:44px;font-weight:700}
 .lcirc img{width:74%;height:74%;object-fit:contain}
-.lname{font-size:15px;letter-spacing:.5px;margin-bottom:26px}
+.lname{font-size:16px;letter-spacing:.5px;line-height:1.35;margin-bottom:26px}
 .lname b{font-weight:800}
 #lpin{display:block;width:100%;height:52px;border:1px solid rgba(255,255,255,.4);border-radius:26px;background:rgba(255,255,255,.12);color:#fff;font-size:22px;text-align:center;letter-spacing:8px;outline:0}
-#lpin::placeholder{color:rgba(255,255,255,.55);letter-spacing:1px;font-size:15px;font-style:italic}
-.lgo{display:flex;align-items:center;justify-content:center;width:58px;height:58px;margin:24px auto 0;border:0;border-radius:50%;background:#f08a80;box-shadow:0 6px 18px rgba(240,138,128,.45)}
+#lpin:placeholder-shown{letter-spacing:0;font-size:16px}
+#lpin::placeholder{color:rgba(255,255,255,.65);font-style:italic}
+.lgo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;margin:22px auto 0;border:0;border-radius:27px;background:#f28c1e;color:#fff;font-size:16px;font-weight:800;letter-spacing:1px;box-shadow:0 6px 18px rgba(242,140,30,.45)}
 #lmsg{font-size:14px;color:#ffd2cc;margin-top:14px;min-height:20px}
 .lfg{display:block;width:100%;background:none;border:0;padding:8px 0;font-size:13px;color:rgba(255,255,255,.8);margin-top:6px;text-decoration:underline}
 .mh{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
@@ -100,8 +102,8 @@ input[type=text],input[type=password],input[type=time],input[type=number],select
 .seg{display:flex;margin-top:8px;padding:4px;border-radius:12px;background:#ece7e2}.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:#5c534e;font-size:15px;font-weight:600}.seg button.on{background:#1d5a2c;color:#fff;font-weight:700}
 #ver{text-align:center;font-size:15px;font-weight:600;color:#5c534e;padding:4px 0 16px}
 </style></head><body>
-<h1>Painel Tela de Boas Vindas <span id="vtop" style="font-size:14px;font-weight:600;color:#5c534e"></span></h1><div id="upd" class="warn"></div>
-<div id="lock"><div class="lbg" id="lbg"></div><svg class="lwave" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C70 30 140 40 210 80S340 110 400 60V200H0Z" fill="#f08a80" fill-opacity=".45"/><path d="M0 120C80 80 150 90 230 125S350 150 400 110V200H0Z" fill="#f4a59c" fill-opacity=".55"/></svg><div class="lcard"><div class="lcirc" id="lcirc"></div><div class="lname">ENTRAR EM <b id="lname">ÁREA DO ANFITRIÃO</b></div><input id="lpin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="PIN" aria-label="PIN"><button type="button" class="lgo" id="lgo" aria-label="Entrar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><div id="lmsg" role="alert"></div><button type="button" class="lfg" id="lforgot" style="display:none">Esqueci o PIN (enviar pelo Telegram)</button></div></div>
+<h1>Painel Tela de Boas Vindas</h1><div id="upd" class="warn"></div>
+<div id="lock"><div class="lbg" id="lbg"></div><svg class="lwave" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C70 30 140 40 210 80S340 110 400 60V200H0Z" fill="#f08a80" fill-opacity=".45"/><path d="M0 120C80 80 150 90 230 125S350 150 400 110V200H0Z" fill="#f4a59c" fill-opacity=".55"/></svg><div class="lcard"><div class="lcirc" id="lcirc"></div><div class="lname">ENTRAR EM<br><b id="lname">ÁREA DO ANFITRIÃO</b></div><input id="lpin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="Digite o PIN" aria-label="PIN"><button type="button" class="lgo" id="lgo" aria-label="Entrar"><span>ENTRAR</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><div id="lmsg" role="alert"></div><button type="button" class="lfg" id="lforgot" style="display:none">Esqueci o PIN (enviar pelo Telegram)</button></div></div>
 <div id="app"></div>
 <div id="msg" role="status"></div>
 <script>
@@ -109,7 +111,7 @@ const D={city:'',guest:'',checkin:'14:00',checkout:'12:00',logo:'',wallMode:'ima
  qrs:[{},{},{},{},{}],apps:[{},{},{},{},{},{}],contacts:[{},{},{}],wifi:{user:'',pass:''}};
 let PINSET=false,TGSET=false,TGCFG=false,C={},APPS=[],TOK=(function(){try{return sessionStorage.getItem('tok')||''}catch(e){return ''}})();
 function api(u,o){o=o||{};o.headers=Object.assign({},o.headers||{},TOK?{'X-Token':TOK}:{});return fetch(u,o).then(r=>{if(r.status===401){showLock();throw new Error('pin')}return r})}
-function showLock(B){B=B||{};const w=B.wall||'';if(w)$('#lbg').style.backgroundImage='url("'+w.replace(/"/g,'%22')+'")';
+function showLock(B){B=B||{};const w=B.wall||'/lib/wallpaper.jpg';if(w)$('#lbg').style.backgroundImage='url("'+w.replace(/"/g,'%22')+'")';
   const ci=$('#lcirc');ci.innerHTML='';if(B.logo){const im=new Image();im.alt='';im.onerror=()=>{ci.textContent=(B.brand||'A').trim().charAt(0).toUpperCase()};im.src=B.logo;ci.appendChild(im)}else ci.textContent=(B.brand||'A').trim().charAt(0).toUpperCase();
   if(B.brand)$('#lname').textContent=B.brand.toUpperCase();
   $('#lforgot').style.display=TGSET?'block':'none';$('#lock').style.display='block';$('#lpin').value='';$('#lpin').focus()}
@@ -130,16 +132,19 @@ let SHQ=0,SHN=0;
 function build(){
   let h='';const P={};
   let lq=0,ln=0;for(let i=0;i<5;i++)if((get('qrs.'+i+'.title')||'').trim()||(get('qrs.'+i+'.val')||'').trim())lq=i+1;
-  for(let i=0;i<10;i++)if((get('news.'+i+'.text')||'').trim())ln=i+1;
-  SHQ=Math.max(SHQ,lq,1);SHN=Math.max(SHN,ln,1);
+  for(let i=0;i<(C.news||[]).length;i++)if((get('news.'+i+'.text')||'').trim())ln=i+1;
+  SHQ=Math.max(SHQ,lq,1);SHN=Math.max(SHN,ln,1);C.news=C.news||[];while(C.news.length<SHN)C.news.push({kind:'Dica',text:''});
   P['Segurança do Anfitrião']=card('Segurança do Anfitrião',
     '<label for="pin1">Novo PIN (4 números)</label><input id="pin1" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">'+
     '<label for="pin2">Confirmar PIN</label><input id="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">'+
     '<button type="button" class="btn full" id="pinsave" style="margin-top:12px">'+(PINSET?'Mudar PIN':'Criar PIN')+'</button>'+
     (PINSET?'<button type="button" class="btn full red" id="rmpin">Remover PIN</button>':'')+
     '<div class="tgbox"><div style="font-size:15px;font-weight:700;color:#1f1a1a">Recuperar PIN pelo Telegram</div>'+
-    '<div class="hint" style="margin-top:4px">Sempre ativo. Se esquecer o PIN, o botão "Esqueci o PIN" na TV envia esta mensagem para o seu Telegram: <b>Lembrete da senha da Tela de Boas Vindas da TV é: 1234</b> (um PIN novo, que você pode trocar aqui no painel). A TV precisa de internet.</div>'+
-    '<div style="font-size:14px;font-weight:700;margin-top:12px;color:#1f1a1a">Passo a passo</div>'+
+    '<div class="hint" style="margin-top:4px">Se esquecer, o link "Esqueci o PIN" envia uma mensagem para o seu Telegram com um novo código que depois você deve trocar aqui no painel.</div>'+
+    '<label for="tgt">Token</label><input id="tgt" type="text" autocomplete="off" placeholder="'+(TGCFG?'Token salvo (cole outro para trocar)':'Cole o token do @BotFather')+'">'+
+    '<label for="tgc">ID</label><input id="tgc" type="text" inputmode="numeric" autocomplete="off" placeholder="'+(TGCFG?'Salvo (digite outro para trocar)':'Número do Id que o @userinfobot mostra')+'">'+
+    '<button type="button" class="btn full" id="tgtest">Salvar e testar Telegram</button><div id="tgmsg" role="status" style="font-size:13px;margin-top:8px"></div>'+
+    '<div style="font-size:14px;font-weight:700;margin-top:16px;color:#1f1a1a">Passo a passo</div>'+
     '<ol class="hint" style="margin:6px 0 0;padding-left:20px;line-height:1.5">'+
     '<li>No Telegram, procure o usuário <b>@BotFather</b> ou toque no link: <a href="https://telegram.me/BotFather" target="_blank" rel="noopener">telegram.me/BotFather</a></li>'+
     '<li>Digite <b>/start</b> e envie. Para criar o seu bot, digite <b>/newbot</b>, digite um nome de usuário que termine em "bot" e envie.</li>'+
@@ -148,9 +153,7 @@ function build(){
     '<li>Para descobrir o seu ID, procure o usuário <b>@userinfobot</b> no Telegram ou toque no link: <a href="https://t.me/userinfobot" target="_blank" rel="noopener">t.me/userinfobot</a>. Digite <b>/start</b> e envie.</li>'+
     '<li>Copie o número que aparece em <b>Id</b> e cole aqui no campo <b>ID</b>.</li>'+
     '<li>Toque em <b>Salvar e testar Telegram</b>. Vai chegar uma mensagem de teste no seu Telegram.</li></ol>'+
-    '<label for="tgt">Token</label><input id="tgt" type="text" autocomplete="off" placeholder="'+(TGCFG?'Token salvo (cole outro para trocar)':'Cole o token do @BotFather')+'">'+
-    '<label for="tgc">ID</label><input id="tgc" type="text" inputmode="numeric" autocomplete="off" placeholder="'+(TGCFG?'Salvo (digite outro para trocar)':'Número do Id que o @userinfobot mostra')+'">'+
-    '<button type="button" class="btn full" id="tgtest">Salvar e testar Telegram</button><div id="tgmsg" role="status" style="font-size:13px;margin-top:8px;min-height:18px"></div></div>',
+    '</div>',
     'O PIN protege alterações do launcher (botão de ajustes na TV e este painel). Para trocar o PIN, digite o novo nos dois campos e toque em Mudar PIN. Se esquecer, a TV gera um PIN novo e envia pelo Telegram e depois você pode trocá-lo aqui.');
   P['Hospedagem']=card('Hospedagem',
     fld('Nome da sua Hospedagem','brand','brand','Ex.: Aluguel de Temporada')+upb('Enviar Logotipo','logo','logo','image/*','full')+
@@ -165,7 +168,7 @@ function build(){
     '<button type="button" class="btn full" id="wallup">Enviar</button>'+
     '<div id="vwarn" class="warn"></div><div id="thumbs"></div>'+
     '<div id="focus"><label>Área da imagem que deve aparecer mais</label><div class="fp"><div class="fpi"><img id="fpimg" alt=""><span id="dot"></span></div></div>'+
-    '<div class="hint" style="margin-top:6px">Toque na parte da imagem que você quer destacar. Abaixo a prévia na TV.</div><div class="tvp"><img id="fpprev" alt=""></div></div>'+
+    '<div class="hint" style="margin-top:6px">Toque na parte da imagem que você quer destacar.</div></div>'+
     fld('Link do vídeo no YouTube','yt','youtube','https://youtube.com/watch?v=...')+
     '<div class="hint">O vídeo carrega sem som e em qualidade HD (1080p).</div>'+
     '<label for="fit">Ajuste na tela</label><select id="fit" data-p="wallFit"><option value="cover">Preencher</option><option value="contain">Ajustar</option><option value="none">Centralizar</option></select>'+
@@ -180,8 +183,8 @@ function build(){
   P['QR Codes']=card('QR Codes',q,'Se deixar o título em branco, o QR Code fica oculto na TV. Toque em + Adicionar QR Code para colocar mais (até 5). Use as setas para mudar a ordem. A TV gera o QR Code sozinha: escolha o tipo e digite o link, não precisa enviar imagem.');
   let nw='<label for="nsp">Velocidade da faixa</label><select id="nsp" data-p="newsSpeed"><option value="slow">Lenta</option><option value="mid">Média</option><option value="fast">Rápida</option></select>';
   for(let i=0;i<SHN;i++)nw+=MV('news',i,SHN,'Notícia '+(i+1))+'<div class="r"><input type="text" aria-label="Notícia '+(i+1)+'" data-p="news.'+i+'.text" value="'+esc(get('news.'+i+'.text'))+'" placeholder="Digite a notícia"></div>';
-  if(SHN<10)nw+='<button type="button" class="btn full" data-add="n" style="margin-top:14px">+ Adicionar notícia</button>';
-  P['Notícias']=card('Notícias',nw,'Toque em + Adicionar notícia para colocar mais (até 10). Se deixar alguma em branco, fica oculta e se não cadastrar nenhuma, a faixa some da TV.');
+  nw+='<button type="button" class="btn full" data-add="n" style="margin-top:14px">+ Adicionar notícia</button>';
+  P['Notícias']=card('Notícias',nw,'Toque em + Adicionar notícia para colocar mais. Se deixar alguma em branco, fica oculta e se não cadastrar nenhuma, a faixa some da TV.');
   let a='';
   for(let i=0;i<6;i++)a+=MV('apps',i,6,'App '+(i+1))+'<div class="r"><select id="ap'+i+'" aria-label="App '+(i+1)+'" data-p="apps.'+i+'.pkg" data-name="apps.'+i+'.name"><option value="">(nenhum)</option>'+APPS.map(x=>'<option value="'+esc(x.pkg)+'">'+esc(x.name)+'</option>').join('')+'</select>'+'</div>'+iconRow('apps.'+i+'.icon','apps','appicon','Padrão');
   P['Apps']=card('Apps',a,'Escolha o app e envie o ícone do banner no formato  transparente horizontal com canto arredondado (PNG transparente, 800x480). Sem ícone enviado, será usado o ícone do próprio app. Use as setas para mudar a ordem.');
@@ -193,7 +196,7 @@ function build(){
   P['Tela Inicial Padrão']=card('Tela Inicial Padrão',
     '<button type="button" class="btn full" id="defset">Deixar este tela inicial como padrão</button>'+
     '<button type="button" class="btn full" id="deffac">Voltar a Tela Inicial de fábrica</button>',
-    'A TV vai abrir a tela de escolha do Android. Use o controle remoto da TV para confirmar. Se nada aparecer, vá em: Configurações, Apps, Apps padrão, Tela inicial. Na Amazon Fire TV, o botão pode não funcionar, ele costuma bloquear launchers de terceiros.');
+    'A TV vai abrir a tela de escolha do Android, use o controle remoto da TV para confirmar. Se nada aparecer, vá em: Configurações, Apps, Apps padrão e Tela inicial. Na Amazon Fire TV, o botão pode não funcionar, ele costuma bloquear launchers de terceiros.');
     const inner=s=>s.replace(/^<details[^>]*><summary>[^<]*<\/summary>/,'').replace(/<\/details>$/,'');
     const grp=(t,subs)=>'<details class="card" data-t="'+t+'"'+(OPEN[t]?' open':'')+'><summary>'+t+'</summary>'+subs.map(s=>'<h3 class="sub">'+s[1]+'</h3>'+(s[0]?inner(P[s[0]]):s[2])).join('')+'</details>';
     P['G1']=grp('Hospedagem',[['Hospedagem','Nome e logo'],['Clima','Clima']]);
@@ -216,10 +219,8 @@ function refreshWall(){
   const show=(m==='image'||m==='gallery')&&img;
   $('#focus').style.display=show?'block':'none';
   if(show){
-    $('#fpimg').src=img;$('#fpprev').src=img;
+    $('#fpimg').src=img;
     $('#dot').style.left=C.wallPosX+'%';$('#dot').style.top=C.wallPosY+'%';
-    $('#fpprev').style.objectFit=C.wallFit||'cover';
-    $('#fpprev').style.objectPosition=C.wallPosX+'% '+C.wallPosY+'%';
   }
 }
 document.addEventListener('click',e=>{
@@ -324,7 +325,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.lib){openLib(...b.dataset.lib.split('|'));return}
   if(b.dataset.clr){set(b.dataset.clr,b.dataset.none?'none':'');build();touch();return}
-  if(b.dataset.add){touch();if(b.dataset.add==='q')SHQ=Math.min(5,SHQ+1);else SHN=Math.min(10,SHN+1);build();return}
+  if(b.dataset.add){touch();if(b.dataset.add==='q')SHQ=Math.min(5,SHQ+1);else SHN++;build();return}
   if(b.dataset.mv){
     const [k,i,d]=b.dataset.mv.split(':'),a=C[k],x=+i,y=x+ +d;
     if(y>=0&&y<a.length){const t=a[x];a[x]=a[y];a[y]=t;build();touch()}
@@ -468,7 +469,7 @@ async function doUpdate(){
 let LASTU=null;
 function showUpd(u,manual){
   LASTU=u;
-  if(u.local){if($('#vt'))$('#vt').textContent='Versão '+u.local;$('#vtop').textContent='v'+u.local}
+  if(u.local){if($('#vt'))$('#vt').textContent='Versão '+u.local}
   const e=$('#upd');
   if(u.newer){const e=$('#upd');e.style.display='block';e.innerHTML='Nova versão <b>'+u.remote+'</b> disponível. Atualize por aqui ou baixe pelo código <b>'+DLCODE+'</b> no Downloader ou direto pelo <a href="https://github.com/'+REPO+'/releases" target="_blank" style="color:#fff">Github</a>.<div style="margin-top:8px"><button id="updbtn" style="background:#fff;color:#7b1e3a;border:0;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px">Atualizar agora</button> <span id="updmsg"></span></div>';$('#updbtn').onclick=doUpdate}
   else{e.style.display='none';if(manual&&$('#vt'))$('#vt').textContent='Versão '+(u.local||'')+(u.err?' (não consegui verificar, confira a internet)':' (já é a mais recente)')}
@@ -480,7 +481,7 @@ async function start(){
   C=Object.assign({},D,saved);
   ['qrs','apps','contacts'].forEach(k=>{while(C[k].length<D[k].length)C[k].push({});});
   C.wifi=Object.assign({user:'',pass:''},C.wifi||{});
-  C.news=C.news||[];while(C.news.length<10)C.news.push({kind:'Dica',text:''});
+  C.news=C.news||[];
   try{APPS=(await(await api('/api/apps')).json()).sort((a,b)=>a.name.localeCompare(b.name))}catch(e){}
   build();
 }
