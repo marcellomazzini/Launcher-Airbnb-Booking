@@ -349,11 +349,11 @@ async function checkUpdate(){
   try{lv=(await (await fetch('/api/version')).json()).v||''}catch(e){}
   try{
     const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/tags/Atualizado');
-    if(!r.ok)return {local:lv,newer:false,err:true};
+    if(!r.ok)return {local:lv,newer:false,err:true,code:r.status};
     const j=await r.json(),lo=vnum(lv),re=vnum(j.name||j.tag_name);
     const newer=!!(lo&&re&&(re[0]>lo[0]||(re[0]===lo[0]&&re[1]>lo[1])));
     return {local:lv,remote:re?re.join('.'):'',newer};
-  }catch(e){return {local:lv,newer:false,err:true}}
+  }catch(e){return {local:lv,newer:false,err:true,code:0}}
 }
 
 function openCfg(){
@@ -373,7 +373,7 @@ async function runCheck(manual){
   const u=await checkUpdate();b.disabled=false;
   if(u.local)$('ver').textContent='Versão '+u.local;
   if(u.newer){e.style.display='flex';e.innerHTML='<span id="updmsg">Nova versão '+u.remote+' disponível. Selecione Atualizar agora.</span>';$('cfgupd').style.display='flex';$('cfgupdt').textContent='Atualizar para '+u.remote;if(manual)$('cfgupd').focus()}
-  else if(manual){$('cfgupd').style.display='none';e.style.display='flex';e.innerHTML='<span id="updmsg">'+(u.err?'Não consegui verificar. Confira a internet da TV.':'Você já está na versão mais recente ('+esc(u.local)+').')+'</span>'}
+  else if(manual){$('cfgupd').style.display='none';e.style.display='flex';e.innerHTML='<span id="updmsg">'+(u.err?(u.code===404?'Nenhuma atualização publicada agora. Tente em alguns minutos.':(u.code===403||u.code===429)?'O GitHub limitou as consultas. Tente em alguns minutos.':'Não consegui verificar. Confira a internet da TV.'):'Você já está na versão mais recente ('+esc(u.local)+').')+'</span>'}
 }
 $('cfgchk').onclick=()=>{if(!updBusy)runCheck(true)};
 let updBusy=false;

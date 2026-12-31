@@ -445,16 +445,17 @@ async function doLogin(){
 }
 const REPO='marcellomazzini/Launcher-Airbnb-Booking',DLCODE='3658728';
 const vnum=s=>{const m=/(\d+)\.(\d+)/.exec(s||'');return m?[+m[1],+m[2]]:null};
+function errTxt(u){return u.code===404?'nenhuma atualização publicada agora, tente em alguns minutos':u.code===403||u.code===429?'o GitHub limitou as consultas, tente em alguns minutos':'não consegui verificar, confira a internet'}
 async function checkUpdate(){
   let lv='';
   try{lv=(await (await fetch('/api/version')).json()).v||''}catch(e){}
   try{
     const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/tags/Atualizado');
-    if(!r.ok)return {local:lv,newer:false,err:true};
+    if(!r.ok)return {local:lv,newer:false,err:true,code:r.status};
     const j=await r.json(),lo=vnum(lv),re=vnum(j.name||j.tag_name);
     const newer=!!(lo&&re&&(re[0]>lo[0]||(re[0]===lo[0]&&re[1]>lo[1])));
     return {local:lv,remote:re?re.join('.'):'',newer};
-  }catch(e){return {local:lv,newer:false,err:true}}
+  }catch(e){return {local:lv,newer:false,err:true,code:0}}
 }
 
 async function doUpdate(){
@@ -476,7 +477,7 @@ function showUpd(u,manual){
   if(u.local){if($('#vt'))$('#vt').textContent='Versão '+u.local}
   const e=$('#upd');
   if(u.newer){const e=$('#upd');e.style.display='block';e.innerHTML='Nova versão <b>'+u.remote+'</b> disponível. Atualize por aqui ou baixe pelo código <b>'+DLCODE+'</b> no Downloader ou direto pelo <a href="https://github.com/'+REPO+'/releases" target="_blank" style="color:#fff">Github</a>.<div style="margin-top:8px"><button id="updbtn" style="background:#fff;color:#7b1e3a;border:0;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px">Atualizar agora</button> <span id="updmsg"></span></div>';$('#updbtn').onclick=doUpdate}
-  else{e.style.display='none';if(manual&&$('#vt'))$('#vt').textContent='Versão '+(u.local||'')+(u.err?' (não consegui verificar, confira a internet)':' (já é a mais recente)')}
+  else{e.style.display='none';if(manual&&$('#vt'))$('#vt').textContent='Versão '+(u.local||'')+(u.err?' ('+errTxt(u)+')':' (já é a mais recente)')}
 }
 checkUpdate().then(u=>showUpd(u,false));
 document.addEventListener('click',async ev=>{if(ev.target.id!=='chk')return;ev.preventDefault();const l=ev.target;l.textContent='Buscando...';l.disabled=true;const u=await checkUpdate();l.disabled=false;l.textContent='Buscar atualização';showUpd(u,true)});
