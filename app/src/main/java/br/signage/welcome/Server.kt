@@ -216,8 +216,8 @@ class Server(private val ctx: Context) : NanoHTTPD(8080) {
                     if (ip != "127.0.0.1" && ip != "::1" && ip != "0:0:0:0:0:0:0:1") seen++
                     page("panel.html")
                 }
-                uri == "/api/status" ->
-                    json(JSONObject().put("pinSet", pinSet()).put("tgSet", tgSet()).put("tgCfg", tgCfg()).put("seen", seen).put("auth", authed(session)).put("a11y", Actions.a11yEnabled(ctx)).put("brand", brandJson()).toString())
+                uri == "/api/status" -> { Casa.acerta(ctx);
+                    json(JSONObject().put("pinSet", pinSet()).put("tgSet", tgSet()).put("tgCfg", tgCfg()).put("seen", seen).put("auth", authed(session)).put("a11y", Actions.a11yEnabled(ctx)).put("fire", Musica.fire).put("pode", Casa.pode(ctx)).put("brand", brandJson()).toString()) }
                 uri == "/api/login" && session.method == Method.POST -> login(session)
                 uri == "/api/forgot" && session.method == Method.POST -> forgot()
                 uri == "/api/tg" && session.method == Method.POST ->
@@ -276,6 +276,7 @@ class Server(private val ctx: Context) : NanoHTTPD(8080) {
         val text = f["postData"] ?: "{}"
         JSONObject(text) // valida
         cfgFile.writeText(text)
+        Casa.acerta(ctx)
         // limpa arquivos que não são mais usados (ignora os enviados há menos de 10 min)
         media.listFiles()?.forEach {
             if (!text.contains(it.name) && System.currentTimeMillis() - it.lastModified() > 600_000) it.delete()

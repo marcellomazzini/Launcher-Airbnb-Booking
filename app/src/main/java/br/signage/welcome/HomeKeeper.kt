@@ -24,6 +24,7 @@ class HomeKeeper : AccessibilityService() {
 
     override fun onAccessibilityEvent(e: AccessibilityEvent?) {
         if (e == null || e.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        if (!Casa.opcao(this, "casa")) return
         val pkg = e.packageName?.toString() ?: return
         val now = System.currentTimeMillis()
         if (pkg in settings) { lastSettingsAt = now; return }
