@@ -109,7 +109,7 @@ input[type=text],input[type=password],input[type=time],input[type=number],select
 <script>
 const D={city:'',guest:'',checkin:'14:00',checkout:'12:00',logo:'',wallMode:'image',wall:[],wallThumb:'',wallFit:'cover',wallPosX:50,wallPosY:50,brand:'',wallDim:40,wallBlur:0,wallSecs:10,youtube:'',news:[],newsSpeed:'slow',
  qrs:[{},{},{},{},{}],apps:[{},{},{},{},{},{}],contacts:[{},{},{}],wifi:{user:'',pass:''}};
-let PINSET=false,TGSET=false,TGCFG=false,C={},APPS=[],TOK=(function(){try{return sessionStorage.getItem('tok')||''}catch(e){return ''}})();
+let A11Y=false,PINSET=false,TGSET=false,TGCFG=false,C={},APPS=[],TOK=(function(){try{return sessionStorage.getItem('tok')||''}catch(e){return ''}})();
 function api(u,o){o=o||{};o.headers=Object.assign({},o.headers||{},TOK?{'X-Token':TOK}:{});return fetch(u,o).then(r=>{if(r.status===401){showLock();throw new Error('pin')}return r})}
 function showLock(B){B=B||{};const w=B.wall||'/lib/wallpaper.jpg';if(w)$('#lbg').style.backgroundImage='url("'+w.replace(/"/g,'%22')+'")';
   const ci=$('#lcirc');ci.innerHTML='';if(B.logo){const im=new Image();im.alt='';im.onerror=()=>{ci.textContent=(B.brand||'A').trim().charAt(0).toUpperCase()};im.src=B.logo;ci.appendChild(im)}else ci.textContent=(B.brand||'A').trim().charAt(0).toUpperCase();
@@ -195,6 +195,9 @@ function build(){
   P['Wi-Fi']=card('Wi-Fi',iconRow('wifi.icon','contacts','contact','none')+'<div style="height:8px"></div><div class="two"><div><label for="wu">Usuário (nome da rede)</label><input id="wu" type="text" data-p="wifi.user" value="'+esc(get('wifi.user'))+'" placeholder="Ex.: MinhaCasa"></div><div><label for="wp">Senha</label><input id="wp" type="text" data-p="wifi.pass" value="'+esc(get('wifi.pass'))+'" placeholder="Ex.: 12345678"></div></div>','Aparece no rodapé da TV, na mesma linha dos contatos, com um ícone de Wi-Fi (padrão, da biblioteca ou o seu, PNG transparente, 256x256). Se deixar usuário e senha em branco, o Wi-Fi fica oculto na TV.');
   P['Tela Inicial Padrão']=card('Tela Inicial Padrão',
     '<button type="button" class="btn full" id="defset">Deixar este tela inicial como padrão</button>'+
+    '<div style="font-size:14px;font-weight:700;margin-top:16px;color:#1f1a1a">Amazon Fire TV</div>'+
+    '<div class="hint" style="margin-top:4px">O Fire TV não deixa trocar a tela inicial. Ative o serviço de acessibilidade: quando a tela da Amazon aparecer, este app abre por cima. Ele não lê nem guarda nada do que você faz. Estado: <b>'+(A11Y?'ligado':'desligado')+'</b>.</div>'+
+    '<button type="button" class="btn full" id="a11y">Ativar serviço de acessibilidade na TV</button>'+
     '<button type="button" class="btn full" id="deffac">Voltar a Tela Inicial de fábrica</button>',
     'A TV vai abrir a tela de escolha do Android, use o controle remoto da TV para confirmar. Se nada aparecer, vá em: Configurações, Apps, Apps padrão e Tela inicial. Na Amazon Fire TV, o botão pode não funcionar, ele costuma bloquear launchers de terceiros.');
     const inner=s=>s.replace(/^<details[^>]*><summary>[^<]*<\/summary>/,'').replace(/<\/details>$/,'');
@@ -360,6 +363,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.mode){touch();C.wallMode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));refreshWall();return}
   if(b.dataset.rm){touch();C.wall.splice(+b.dataset.rm,1);if(!C.wall.some(isVid))C.wallThumb='';$('#vwarn').style.display='none';refreshWall();return}
   if(b.id==='rmlogo'){touch();C.logo='';document.querySelectorAll('[data-prev="logo"]').forEach(i=>i.style.display='none');return}
+  if(b.id==='a11y'){await api('/api/default?do=a11y',{method:'POST'});$('#msg').textContent='Olhe a tela da TV: em Acessibilidade, ative "Tela de Boas-Vindas" com o controle remoto.';return}
   if(b.id==='defset'||b.id==='deffac'){
     await api('/api/default?do='+(b.id==='defset'?'set':'factory'),{method:'POST'});
     $('#msg').textContent='Comando enviado. Olhe a tela da TV e use o controle remoto.';return;
@@ -488,7 +492,7 @@ async function start(){
 (async()=>{
   try{
     const st=await(await fetch('/api/status',{headers:TOK?{'X-Token':TOK}:{}})).json();
-    PINSET=!!st.pinSet;TGSET=!!st.tgSet;TGCFG=!!st.tgCfg;
+    PINSET=!!st.pinSet;A11Y=!!st.a11y;TGSET=!!st.tgSet;TGCFG=!!st.tgCfg;
     if(st.pinSet&&!st.auth){showLock(st.brand);return}
   }catch(e){}
   await start();

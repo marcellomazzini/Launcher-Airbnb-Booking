@@ -39,6 +39,19 @@ object Actions {
         if (a != null) a.runOnUiThread { a.requestHome() } else homeSettings(ctx)
     }
 
+    /** Abre a tela de Acessibilidade para ligar o serviço que mantém este launcher na frente (Fire TV). */
+    fun accessibility(ctx: Context) {
+        if (!first(ctx, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
+                amzSettings("com.amazon.tv.settings.v2.accessibility.AccessibilitySettingsActivity"),
+                Intent(Settings.ACTION_SETTINGS)))
+            toast(ctx, "Abra Configurações, Acessibilidade e ative Tela de Boas-Vindas")
+    }
+
+    fun a11yEnabled(ctx: Context): Boolean = try {
+        val v = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
+        v.split(':').any { it.startsWith(ctx.packageName + "/") && it.contains("HomeKeeper") }
+    } catch (e: Exception) { false }
+
     /** Volta ao launcher de fábrica: libera a escolha e abre a tela de seleção do Android. */
     @Suppress("DEPRECATION")
     fun factory(ctx: Context) {

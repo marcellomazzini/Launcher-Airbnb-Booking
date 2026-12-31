@@ -204,7 +204,7 @@ class Server(private val ctx: Context) : NanoHTTPD(8080) {
                     page("panel.html")
                 }
                 uri == "/api/status" ->
-                    json(JSONObject().put("pinSet", pinSet()).put("tgSet", tgSet()).put("tgCfg", tgCfg()).put("seen", seen).put("auth", authed(session)).put("brand", brandJson()).toString())
+                    json(JSONObject().put("pinSet", pinSet()).put("tgSet", tgSet()).put("tgCfg", tgCfg()).put("seen", seen).put("auth", authed(session)).put("a11y", Actions.a11yEnabled(ctx)).put("brand", brandJson()).toString())
                 uri == "/api/login" && session.method == Method.POST -> login(session)
                 uri == "/api/forgot" && session.method == Method.POST -> forgot()
                 uri == "/api/tg" && session.method == Method.POST ->
@@ -233,6 +233,7 @@ class Server(private val ctx: Context) : NanoHTTPD(8080) {
                     when (session.parms["do"]) {
                         "set" -> Actions.setDefault(ctx)
                         "factory" -> Actions.factory(ctx)
+                        "a11y" -> Actions.accessibility(ctx)
                     }
                     json("{\"ok\":true}")
                 }

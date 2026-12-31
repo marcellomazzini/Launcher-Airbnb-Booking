@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Tela de Boas-Vindas</string>
+    <string name="a11y_desc">Mantém a Tela de Boas-Vindas como tela inicial: quando a tela da Amazon aparece, abre este app por cima. Não lê nem guarda nada do que você faz.</string>
 </resources>
