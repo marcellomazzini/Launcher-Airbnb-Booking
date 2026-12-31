@@ -32,6 +32,9 @@ class MainActivity : Activity() {
         Actions.homeSettings(this)
     }
     private lateinit var web: WebView
+    @Volatile var naFrente = false
+    @Volatile private var spotify = false
+    fun js(s: String) { runOnUiThread { web.evaluateJavascript(s, null) } }
     private val home = "http://127.0.0.1:8080/tv"
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -65,9 +68,26 @@ class MainActivity : Activity() {
             View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
     }
 
-    override fun onResume() { super.onResume(); web.onResume(); immersive(); web.requestFocus() }
+    override fun onResume() {
+        super.onResume()
+        naFrente = true; Musica.abrindo = false
+        web.onResume(); immersive(); web.requestFocus()
+        web.evaluateJavascript("if(window.aoVoltar)aoVoltar()", null)
+    }
     override fun onDestroy() { if (inst === this) inst = null; super.onDestroy() }
-    override fun onPause() { web.onPause(); super.onPause() }
+    override fun onPause() {
+        naFrente = false
+        // Outro app vai abrir: a música ambiente sai para não tocar por cima dele.
+        if (spotify && !Musica.abrindo) {
+            Musica.tecla(this, "pause")
+            val app = applicationContext
+            android.os.Handler(mainLooper).postDelayed({ if (!naFrente && !Musica.abrindo) Musica.tecla(app, "cala") }, 600)
+        }
+        web.evaluateJavascript("if(window.aoSair)aoSair()", null)
+        // Um instante para a página parar o rádio antes de dormir.
+        web.postDelayed({ if (!naFrente) web.onPause() }, 300)
+        super.onPause()
+    }
 
     @Deprecated("Launcher: voltar fecha só o menu de configuração")
     override fun onBackPressed() {
@@ -80,7 +100,10 @@ class MainActivity : Activity() {
             runOnUiThread {
                 val i = packageManager.getLeanbackLaunchIntentForPackage(pkg)
                     ?: packageManager.getLaunchIntentForPackage(pkg)
-                if (i != null) startActivity(i)
+                if (i != null) {
+                    if (Musica.eh(pkg)) Musica.abrindo = true
+                    try { startActivity(i) } catch (e: Exception) { Musica.abrindo = false }
+                }
             }
         }
 
@@ -92,6 +115,13 @@ class MainActivity : Activity() {
                 ?.hostAddress ?: ""
         } catch (e: Exception) { "" }
 
+        @JavascriptInterface fun spotify(sim: Boolean) { spotify = sim }
+        @JavascriptInterface fun musicaAbre(link: String) { runOnUiThread { Musica.abre(this@MainActivity, "spotify", link) } }
+        @JavascriptInterface fun musicaTroca(link: String) { runOnUiThread { Musica.troca(this@MainActivity, "spotify", link) } }
+        @JavascriptInterface fun musicaMostra(link: String) { runOnUiThread { Musica.mostraApp(this@MainActivity, "spotify", link) } }
+        @JavascriptInterface fun musicaTecla(cmd: String) { runOnUiThread { Musica.tecla(this@MainActivity, cmd) } }
+        @JavascriptInterface fun musicaAtiva(): Boolean = Musica.ativa(this@MainActivity)
+        @JavascriptInterface fun musicaEstado(s: String) { Server.inst?.musica = s }
         @JavascriptInterface fun settings() { runOnUiThread { Actions.android(this@MainActivity) } }
         @JavascriptInterface fun wifi() { runOnUiThread { Actions.wifi(this@MainActivity) } }
         @JavascriptInterface fun setDefault() { runOnUiThread { Actions.setDefault(this@MainActivity) } }

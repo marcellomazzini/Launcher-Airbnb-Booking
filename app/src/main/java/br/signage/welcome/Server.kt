@@ -20,6 +20,9 @@ class Server(private val ctx: Context) : NanoHTTPD(8080) {
     private val cfgFile = File(ctx.filesDir, "config.json")
     private val pinFile = File(ctx.filesDir, "pin.txt")
     private val tgFile = File(ctx.filesDir, "tg.json")
+    @Volatile var musica = "{}"
+    companion object { @Volatile var inst: Server? = null }
+    init { inst = this }
     private var lastForgot = 0L
     @Volatile private var seen = 0
     private val tokens = HashSet<String>()
@@ -186,6 +189,16 @@ class Server(private val ctx: Context) : NanoHTTPD(8080) {
         } catch (e: Exception) { notFound() }
     }
 
+    private fun mandaMusica(c: String): Response {
+        val abre = Regex("(tocar|abrir):\\d{1,16}").matches(c)
+        if (!abre && c !in listOf("play", "pause", "proxima", "anterior")) return notFound()
+        val m = MainActivity.inst
+        if (m == null || !m.naFrente) return newFixedLengthResponse(Response.Status.BAD_REQUEST, "application/json; charset=utf-8",
+            "{\"error\":\"Deixe a tela inicial aberta na TV e toque de novo.\"}")
+        m.js("if(window.musicaCmd)musicaCmd('$c')")
+        return json("{\"ok\":true}")
+    }
+
     private fun json(s: String): Response = newFixedLengthResponse(
         Response.Status.OK, "application/json; charset=utf-8", s
     ).apply { addHeader("Cache-Control", "no-store") }
@@ -234,9 +247,19 @@ class Server(private val ctx: Context) : NanoHTTPD(8080) {
                         "set" -> Actions.setDefault(ctx)
                         "factory" -> Actions.factory(ctx)
                         "a11y" -> Actions.accessibility(ctx)
+                        "cobrir" -> Musica.permite(MainActivity.inst ?: ctx)
                     }
                     json("{\"ok\":true}")
                 }
+                uri == "/api/radio" -> Links.radio(session.parms["l"] ?: "").let { som ->
+                    if (som.isEmpty()) notFound() else newFixedLengthResponse(Response.Status.TEMPORARY_REDIRECT, "text/plain", "")
+                        .apply { addHeader("Location", som); addHeader("Cache-Control", "no-store") } }
+                uri == "/api/musica" && session.method == Method.GET -> json(Musica.estado(ctx, musica))
+                uri == "/api/musica" && !authed(session) -> denied()
+                uri == "/api/musica" -> mandaMusica(body(session).optString("cmd"))
+                uri == "/api/musica/link" && session.method == Method.POST && !authed(session) -> denied()
+                uri == "/api/musica/link" && session.method == Method.POST ->
+                    json(JSONObject().put("link", Musica.linkInteiro(body(session).optString("link"))).toString())
                 uri == "/api/apps" -> if (authed(session)) json(apps().toString()) else denied()
                 uri == "/api/appicon" -> appIcon(session.parms["pkg"] ?: "")
                 uri.startsWith("/media/") -> file(uri.removePrefix("/media/"), session.headers["range"])
