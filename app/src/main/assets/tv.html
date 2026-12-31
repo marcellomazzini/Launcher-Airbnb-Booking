@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TV</title>
 <script src="/qrcode.js"></script>
+<script>var PREVIA=/[?&]previa=1/.test(location.search);</script>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Roboto,Inter,system-ui,sans-serif;color:#fff}
@@ -14,6 +15,9 @@ button{font-family:inherit;cursor:pointer;transition:transform .22s ease,backgro
 #wall img,#wall video,#wall iframe{filter:blur(var(--b,0px));transform:scale(var(--s,1))}
 #wall video{transform:translateZ(0) scale(var(--s,1))}
 .stage{position:fixed;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#hero{flex:1;padding-top:36px}
+#dock{margin-bottom:34px}
+#ticker{margin-bottom:30px}
 #ui{padding:48px 100px 44px;display:flex;flex-direction:column;justify-content:space-between}
 .row{display:flex;align-items:center}
 .grow{flex:1}
@@ -264,6 +268,7 @@ async function weather(){
 
 let wallKey='',gal=null,newsKey='';
 function setWall(c){
+  if(PREVIA&&c.wallMode==='video')c=Object.assign({},c,{wallMode:'image',wall:c.wallThumb?[c.wallThumb]:[]});
   const yt=(c.youtube||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
   const mode=c.wallMode||'image',files=c.wall||[],fitv=c.wallFit||'cover';
   const px=(c.wallPosX==null?50:c.wallPosX)+'% '+(c.wallPosY==null?50:c.wallPosY)+'%';
@@ -325,15 +330,17 @@ function render(c){
   const wf=c.wifi||{},wu=(wf.user||'').trim(),wp=(wf.pass||'').trim(),wt=[wu?tr('Usuário')+': '+wu:'',wp?tr('Senha')+': '+wp:''].filter(Boolean).join('\u2003');
   $('foot').innerHTML=(c.contacts||[]).slice(0,3).filter(k=>k&&k.title&&k.value).map(k=>'<div class="ct">'+(k.icon?'<img src="'+esc(k.icon)+'">':'')+'<span>'+esc(tr(k.title))+': '+esc(k.value)+'</span></div>').join('')+(wt?'<div class="ct">'+(wf.icon==='none'?'':'<img src="'+esc(wf.icon||'/lib/contacts/wifi.png')+'">')+'<span>'+esc(wt)+'</span></div>':'');
   document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{if(A)A.launch(b.dataset.pkg)});
-  if(!document.activeElement||document.activeElement===document.body){const f=document.querySelector('.tile');if(f)f.focus()}
-  if(!Object.keys(c).length)openCfg();
+  if(!PREVIA&&(!document.activeElement||document.activeElement===document.body)){const f=document.querySelector('.tile');if(f)f.focus()}
+  if(!PREVIA&&!Object.keys(c).length)openCfg();
 }
 
 let last='';
 async function load(){
+  if(PREVIA)return;
   try{const t=await(await fetch('/api/config',{cache:'no-store'})).text();if(t!==last){last=t;render(JSON.parse(t))}}catch(e){}
 }
 setInterval(load,5000);load();
+if(PREVIA){addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.cfg){const s=JSON.stringify(e.data.cfg);if(s!==last){last=s;render(e.data.cfg)}}});parent.postMessage({pronto:1},location.origin)}
 
 let seen0=null,watch=0;
 let trapped=false;
@@ -460,6 +467,7 @@ function navKey(e){
   return true;
 }
 addEventListener('keydown',e=>{
+  if(PREVIA)return;
   if(DIRS[e.key]){e.preventDefault();navKey(e);return}
   if(e.key==='Enter'||e.key==='DPAD_CENTER'||e.key==='Select'||e.keyCode===13||e.keyCode===23||e.keyCode===66){
     const a=document.activeElement;
@@ -484,6 +492,6 @@ function qrBox(q,c){
   return q.img?'<img src="'+esc(q.img)+'">':'';
 }
 
-function homeCheck(){checkUpdate().then(u=>{const h=$('hupd');if(u&&u.newer){h.textContent=tr('Nova versão')+' '+u.remote+' '+tr('disponível. Abra os Ajustes e toque em Atualizar.');h.style.display='block'}else h.style.display='none'}).catch(()=>{})}
+function homeCheck(){if(PREVIA)return;checkUpdate().then(u=>{const h=$('hupd');if(u&&u.newer){h.textContent=tr('Nova versão')+' '+u.remote+' '+tr('disponível. Abra os Ajustes e toque em Atualizar.');h.style.display='block'}else h.style.display='none'}).catch(()=>{})}
 setTimeout(homeCheck,5000);setInterval(homeCheck,30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(homeCheck,2000)});
 </script></body></html>

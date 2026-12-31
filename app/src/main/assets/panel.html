@@ -67,6 +67,10 @@ label{margin-top:10px}
 input[type=text],input[type=password],input[type=time],input[type=number],select{height:44px}
 .btn{min-height:44px}
 .btn.full{margin-top:10px}
+#cab{position:sticky;top:0;z-index:5;margin:-12px -12px 12px;padding:10px 12px 12px;background:#1f1a1a;color:#fff;text-align:center}
+#cab h1{margin:0;font-size:17px}
+#tvp{position:relative;overflow:hidden;border:3px solid #6e6e73;border-radius:8px;background:#000;width:300px;height:169px;margin:8px auto 0}
+#tvp iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;pointer-events:none}
 #lock{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:#14263f;z-index:9;overflow:hidden}
 #lock .lbg{position:absolute;left:-30px;top:-30px;right:-30px;bottom:-30px;background:#14263f center/cover no-repeat;filter:blur(10px) brightness(.5)}
 .lwave{position:absolute;left:0;right:0;bottom:0;width:100%;height:34%}
@@ -102,7 +106,7 @@ input[type=text],input[type=password],input[type=time],input[type=number],select
 .seg{display:flex;margin-top:8px;padding:4px;border-radius:12px;background:#ece7e2}.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:#5c534e;font-size:15px;font-weight:600}.seg button.on{background:#1d5a2c;color:#fff;font-weight:700}
 #ver{text-align:center;font-size:15px;font-weight:600;color:#5c534e;padding:4px 0 16px}
 </style></head><body>
-<h1>Painel Tela de Boas Vindas</h1><div id="upd" class="warn"></div>
+<div id="cab"><h1>Painel Tela de Boas Vindas</h1><div id="tvp"><iframe id="pv" title="Prévia da TV" src="/tv?previa=1" tabindex="-1"></iframe></div></div><div id="upd" class="warn"></div>
 <div id="lock"><div class="lbg" id="lbg"></div><svg class="lwave" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C70 30 140 40 210 80S340 110 400 60V200H0Z" fill="#f08a80" fill-opacity=".45"/><path d="M0 120C80 80 150 90 230 125S350 150 400 110V200H0Z" fill="#f4a59c" fill-opacity=".55"/></svg><div class="lcard"><div class="lcirc" id="lcirc"></div><div class="lname">ENTRAR EM<br><b id="lname">ÁREA DO ANFITRIÃO</b></div><input id="lpin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="Digite o PIN" aria-label="PIN"><button type="button" class="lgo" id="lgo" aria-label="Entrar"><span>ENTRAR</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><div id="lmsg" role="alert"></div><button type="button" class="lfg" id="lforgot" style="display:none">Esqueci o PIN (enviar pelo Telegram)</button></div></div>
 <div id="app"></div>
 <div id="msg" role="status"></div>
@@ -418,7 +422,7 @@ async function openLib(path,cat){
 }
 let saveT=0;
 function touch(){
-  clearTimeout(saveT);$('#msg').textContent='Salvando...';
+  previa();clearTimeout(saveT);$('#msg').textContent='Salvando...';
   saveT=setTimeout(async()=>{
     try{await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify(C)});$('#msg').textContent='Salvo. A TV atualiza em alguns segundos.'}
     catch(x){if(!x||x.message!=='pin')$('#msg').textContent='Não consegui salvar. Confira a internet Wi-Fi.'}
@@ -481,6 +485,9 @@ function showUpd(u,manual){
 }
 checkUpdate().then(u=>showUpd(u,false));
 document.addEventListener('click',async ev=>{if(ev.target.id!=='chk')return;ev.preventDefault();const l=ev.target;l.textContent='Buscando...';l.disabled=true;const u=await checkUpdate();l.disabled=false;l.textContent='Buscar atualização';showUpd(u,true)});
+let prevOk=false,tP=0;
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.pronto){prevOk=true;previa()}});
+function previa(){clearTimeout(tP);if(!prevOk)return;tP=setTimeout(()=>{try{$('#pv').contentWindow.postMessage({cfg:C},location.origin)}catch(e){}},150)}
 async function start(){
   const saved=await(await api('/api/config')).json();
   C=Object.assign({},D,saved);
@@ -488,7 +495,7 @@ async function start(){
   C.wifi=Object.assign({user:'',pass:''},C.wifi||{});
   C.news=C.news||[];
   try{APPS=(await(await api('/api/apps')).json()).sort((a,b)=>a.name.localeCompare(b.name))}catch(e){}
-  build();
+  build();previa();
 }
 (async()=>{
   try{
