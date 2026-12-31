@@ -52,6 +52,11 @@ class MainActivity : Activity() {
             override fun onReceivedError(v: WebView, r: WebResourceRequest, e: WebResourceError) {
                 if (r.isForMainFrame) v.postDelayed({ v.loadUrl(home) }, 1500)
             }
+            // O motor da página caiu (pouca memória): refaz a tela em vez de fechar o app.
+            override fun onRenderProcessGone(v: WebView, d: android.webkit.RenderProcessGoneDetail): Boolean {
+                runOnUiThread { try { (v.parent as? android.view.ViewGroup)?.removeView(v); v.destroy() } catch (e: Exception) { }; recreate() }
+                return true
+            }
         }
         web.isFocusable = true
         web.isFocusableInTouchMode = true
