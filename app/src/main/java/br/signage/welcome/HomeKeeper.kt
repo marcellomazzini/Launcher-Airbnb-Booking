@@ -24,7 +24,8 @@ class HomeKeeper : AccessibilityService() {
 
     override fun onAccessibilityEvent(e: AccessibilityEvent?) {
         if (e == null || e.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
-        if (!Casa.opcao(this, "casa")) return
+        // Com o Home Redirect instalado, ele cuida do botão Home: este serviço fica quieto para não disputar.
+        if (!Casa.opcao(this, "casa") || Casa.redirect(this) != 0) return
         val pkg = e.packageName?.toString() ?: return
         val now = System.currentTimeMillis()
         if (pkg in settings) { lastSettingsAt = now; return }

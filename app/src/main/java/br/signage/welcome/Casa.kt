@@ -30,13 +30,20 @@ object Casa {
         (Settings.Secure.getString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: "").split(':').filter { it.isNotBlank() }
     private fun ehNosso(c: Context, s: String) = ComponentName.unflattenFromString(s) == nome(c)
 
+    const val REDIRECT = "app.homeredirect.tv"
+    /** 0: o Home Redirect não está instalado. 1: instalado, mas desligado. 2: ligado. */
+    fun redirect(c: Context): Int = try {
+        c.packageManager.getPackageInfo(REDIRECT, 0)
+        if (lista(c).any { it.startsWith("$REDIRECT/") }) 2 else 1
+    } catch (e: Exception) { 0 }
+
     fun pode(c: Context) = c.checkSelfPermission(PERMISSAO) == PackageManager.PERMISSION_GRANTED
     fun ligado(c: Context): Boolean = try { lista(c).any { ehNosso(c, it) } } catch (e: Exception) { false }
 
     @Synchronized fun acerta(c: Context) {
         if (!Musica.fire || !pode(c)) return
         try {
-            val quer = opcao(c, "casa"); val l = lista(c)
+            val quer = opcao(c, "casa") && redirect(c) == 0; val l = lista(c)
             if (quer == l.any { ehNosso(c, it) }) return
             val nova = l.filter { !ehNosso(c, it) } + (if (quer) listOf(nome(c).flattenToString()) else emptyList())
             Settings.Secure.putString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, nova.joinToString(":"))

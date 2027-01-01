@@ -217,7 +217,7 @@ class Server(private val ctx: Context) : NanoHTTPD(8080) {
                     page("panel.html")
                 }
                 uri == "/api/status" -> { Casa.acerta(ctx);
-                    json(JSONObject().put("pinSet", pinSet()).put("tgSet", tgSet()).put("tgCfg", tgCfg()).put("seen", seen).put("auth", authed(session)).put("a11y", Actions.a11yEnabled(ctx)).put("fire", Musica.fire).put("pode", Casa.pode(ctx)).put("brand", brandJson()).toString()) }
+                    json(JSONObject().put("pinSet", pinSet()).put("tgSet", tgSet()).put("tgCfg", tgCfg()).put("seen", seen).put("auth", authed(session)).put("a11y", Actions.a11yEnabled(ctx)).put("fire", Musica.fire).put("pode", Casa.pode(ctx)).put("redir", if (Musica.fire) Casa.redirect(ctx) else 0).put("brand", brandJson()).toString()) }
                 uri == "/api/login" && session.method == Method.POST -> login(session)
                 uri == "/api/forgot" && session.method == Method.POST -> forgot()
                 uri == "/api/tg" && session.method == Method.POST ->
@@ -247,6 +247,8 @@ class Server(private val ctx: Context) : NanoHTTPD(8080) {
                         "set" -> Actions.setDefault(ctx)
                         "factory" -> Actions.factory(ctx)
                         "a11y" -> Actions.accessibility(ctx)
+                        "redirect" -> ctx.packageManager.let { it.getLeanbackLaunchIntentForPackage(Casa.REDIRECT) ?: it.getLaunchIntentForPackage(Casa.REDIRECT) }
+                            ?.let { ctx.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                         "cobrir" -> Musica.permite(MainActivity.inst ?: ctx)
                     }
                     json("{\"ok\":true}")

@@ -139,7 +139,7 @@ body{padding-bottom:110px}
 <script>
 const D={city:'',guest:'',checkin:'14:00',checkout:'12:00',logo:'',wallMode:'image',wall:[],wallThumb:'',wallFit:'cover',wallPosX:50,wallPosY:50,brand:'',wallDim:40,wallBlur:0,wallSecs:10,youtube:'',news:[],newsSpeed:'slow',
  qrs:[{},{},{},{},{}],apps:[{},{},{},{},{},{}],contacts:[{},{},{}],wifi:{user:'',pass:''},musica:{on:false,fonte:'radio',radio:'',listas:[]}};
-let A11Y=false,PINSET=false,TGSET=false,TGCFG=false,C={},APPS=[],TOK=(function(){try{return sessionStorage.getItem('tok')||''}catch(e){return ''}})();
+let A11Y=false,REDIR=0,FIRE=false,PINSET=false,TGSET=false,TGCFG=false,C={},APPS=[],TOK=(function(){try{return sessionStorage.getItem('tok')||''}catch(e){return ''}})();
 function api(u,o){o=o||{};o.headers=Object.assign({},o.headers||{},TOK?{'X-Token':TOK}:{});return fetch(u,o).then(r=>{if(r.status===401){showLock();throw new Error('pin')}return r})}
 function showLock(B){B=B||{};const w=B.wall||'/lib/wallpaper.jpg';if(w)$('#lbg').style.backgroundImage='url("'+w.replace(/"/g,'%22')+'")';
   const ci=$('#lcirc');ci.innerHTML='';if(B.logo){const im=new Image();im.alt='';im.onerror=()=>{ci.textContent=(B.brand||'A').trim().charAt(0).toUpperCase()};im.src=B.logo;ci.appendChild(im)}else ci.textContent=(B.brand||'A').trim().charAt(0).toUpperCase();
@@ -169,8 +169,8 @@ async function mandaMus(c){
     const j=await r.json().catch(()=>({}));m.textContent=r.ok?'Comando enviado para a TV.':(j.error||'A TV não respondeu.');
   }catch(x){if(!x||x.message!=='pin')m.textContent='Não consegui falar com a TV.'}
 }
-async function stFire(){try{const st=await(await fetch('/api/status',{headers:TOK?{'X-Token':TOK}:{}})).json();if(!!st.a11y!==A11Y){A11Y=!!st.a11y;if(!document.activeElement||document.activeElement===document.body||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))build()}}catch(e){}}
-setInterval(()=>{if(C&&C.casa!==false&&!A11Y&&document.querySelector('[data-t="Amazon Fire TV"][open]'))stFire()},4000);
+async function stFire(){try{const st=await(await fetch('/api/status',{headers:TOK?{'X-Token':TOK}:{}})).json();if(!!st.a11y!==A11Y||(st.redir|0)!==REDIR){A11Y=!!st.a11y;REDIR=st.redir|0;if(!document.activeElement||document.activeElement===document.body||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))build()}}catch(e){}}
+setInterval(()=>{if(C&&(REDIR<2&&C.casa!==false&&!A11Y||REDIR>0)&&document.querySelector('[data-t="Amazon Fire TV"][open]'))stFire()},4000);
 let SHQ=0,SHN=0;
 function build(){
   let h='';const P={};
@@ -240,14 +240,24 @@ function build(){
     '<button type="button" class="btn full" id="defset">Deixar este tela inicial como padrão</button>'+
     '<button type="button" class="btn full red" id="deffac">Voltar a Tela Inicial de fábrica</button>',
     'A TV vai abrir a tela de escolha do Android, use o controle remoto da TV para confirmar. Se nada aparecer, vá em: Configurações, Apps, Apps padrão e Tela inicial. Na Amazon Fire TV, o botão pode não funcionar, ele costuma bloquear launchers de terceiros.');
-  {const casa=C.casa!==false,lig=C.ligar!==false,ip=/^[\d.]+$/.test(location.hostname)?location.hostname:'IP-DA-TV';
+  {const casa=C.casa!==false,lig=C.ligar!==false,ip=/^[\d.]+$/.test(location.hostname)?location.hostname:'IP-DA-TV',R=REDIR;
    const sg=(k,v)=>'<div class="seg"><button type="button" data-fa="'+k+':1"'+(v?' class="on"':'')+'>Ligado</button><button type="button" data-fa="'+k+':0"'+(!v?' class="on"':'')+'>Desligado</button></div>';
-   let f='<b style="font-size:16px">Botão Home</b><div class="hint" style="margin-top:2px">'+(casa?(A11Y?'Abre este launcher quando a tela da Amazon aparece':'Falta liberar pelo computador'):'Abre a tela da Amazon')+'</div>'+sg('casa',casa);
-   if(casa&&!A11Y)f+='<div class="hint" style="background:#f6ecd2;border-radius:10px;padding:10px 12px">A Fire TV não deixa trocar o launcher. Com esta permissão, este app percebe quando a tela da Amazon aparece e abre por cima. Libere uma vez só.</div>'+
-     '<details style="margin-top:10px"><summary style="font-weight:600">Como liberar pelo computador</summary><ol class="hint" style="padding-left:20px"><li>Na TV: Configurações, Minha Fire TV, Opções do desenvolvedor, ligue Depuração ADB.</li><li>No computador com o ADB, rode os dois comandos e aceite o aviso na TV:</li></ol><div class="hint" style="font-family:monospace;background:#efe9e4;border-radius:8px;padding:10px;word-break:break-all">adb connect '+esc(ip)+':5555<br>adb shell pm grant br.signage.welcome android.permission.WRITE_SECURE_SETTINGS</div></details><div class="hint">Depois, espere alguns segundos: esta página atualiza quando estiver ligado.</div>'+
-     '<button type="button" class="btn full" id="a11y" style="margin-top:10px">Ou ative o serviço na tela da TV, sem computador</button>';
+   const lk=(u,t)=>'<a href="'+u+'" target="_blank" rel="noopener" style="color:#c2410c;font-weight:600">'+t+'</a>';
+   const cmd='<div class="hint" style="font-family:monospace;background:#efe9e4;border-radius:8px;padding:10px;word-break:break-all">adb connect '+esc(ip)+':5555<br>adb shell "content read --uri content://app.homeredirect.tv/setup | sh"<br>adb reboot</div>';
+   let f='<b style="font-size:16px">Botão Home</b><div class="hint" style="margin-top:2px">'+(R===2?'Ligado pelo Home Redirect':R===1?'Falta ligar o Home Redirect':'Falta o app Home Redirect')+'</div>';
+   if(R===2){
+     f+='<div class="hint">O botão Home da Fire TV abre este launcher. Se ainda abrir a tela da Amazon, reinicie a TV: Configurações, Minha Fire TV, Reiniciar.</div><button type="button" class="btn full" data-fa="redirect">Abrir o Home Redirect na TV</button>'+
+        '<div class="hint"><b>Aparece uma tela preta ou o logo antes?</b> No Home Redirect, abra “Instant Home” e aceite as duas perguntas da TV. Ele precisa da Depuração ADB ligada.</div><div class="hint">Se faltar alguma permissão, este comando dá todas de uma vez:</div>'+cmd;
+   }else{
+     f+='<div class="hint">A Fire TV não deixa trocar o launcher. O Home Redirect, grátis e de código aberto, faz o botão Home abrir este launcher.</div><ol class="hint" style="padding-left:20px">'+(R?'':'<li>Na TV, abra o app Downloader e digite o código <b>7857609</b>. Instale o Home Redirect.</li>')+'<li>Na TV, ligue a Depuração ADB: Configurações, Minha Fire TV, Opções do desenvolvedor.</li><li>No Home Redirect, escolha “Set up on this TV” e aceite as duas perguntas.</li><li>Escolha a Tela de Boas-Vindas como destino.</li><li><b>Reinicie a TV.</b></li></ol>'+(R?'<button type="button" class="btn full" data-fa="redirect">Abrir o Home Redirect na TV</button>':'')+'<div class="hint">Se não der certo pela TV, pelo computador:</div>'+cmd;
+   }
+   f+='<div class="hint"><b>Home Redirect no GitHub:</b> '+lk('https://github.com/Home-Redirect/firetv-home-redirect','página do projeto')+', '+lk('https://github.com/Home-Redirect/firetv-home-redirect/releases/latest/download/home-redirect.apk','baixar o APK')+' e '+lk('https://github.com/Home-Redirect/firetv-home-redirect#instant-home','como ligar o Instant Home')+'.</div>';
+   if(!R){
+     f+='<details style="margin-top:10px"><summary style="font-weight:600">Outro jeito, sem o Home Redirect</summary><div class="hint">Serviço de acessibilidade próprio deste app.</div>'+sg('casa',casa)+'<div class="hint">'+(casa?(A11Y?'Ligado: abre este launcher quando a tela da Amazon aparece.':'Falta liberar pelo computador:'):'Desligado.')+'</div>'+
+       (casa&&!A11Y?'<div class="hint" style="font-family:monospace;background:#efe9e4;border-radius:8px;padding:10px;word-break:break-all">adb connect '+esc(ip)+':5555<br>adb shell pm grant br.signage.welcome android.permission.WRITE_SECURE_SETTINGS</div><button type="button" class="btn full" id="a11y" style="margin-top:8px">Ou ative o serviço na tela da TV, sem computador</button>':'')+'</details>';
+   }else f+='<div class="hint">Com o Home Redirect instalado, o serviço próprio deste app fica desligado para os dois não disputarem o botão.</div>';
    f+='<div style="border-top:1px solid #e4dcd6;margin-top:16px;padding-top:14px"><b style="font-size:16px">Abrir ao ligar a TV</b><div class="hint" style="margin-top:2px">Aparece sozinho quando a Fire TV liga ou acorda</div>'+sg('ligar',lig)+'</div>';
-   P['Amazon Fire TV']=card('Amazon Fire TV',f,'O Fire TV não deixa trocar a tela inicial. O serviço não lê nem guarda nada do que você faz.');}
+   P['Amazon Fire TV']=card('Amazon Fire TV',f,'Nada do que você faz na TV é lido ou guardado.');}
   {const m=C.musica=Object.assign({on:false,fonte:'radio',radio:'',listas:[]},C.musica||{}),sp=m.fonte==='spotify',l=m.listas||[];
    const sg=(a,cur)=>'<div class="seg">'+a.map(x=>'<button type="button" data-mu="'+x[0]+'"'+(cur===x[2]?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>';
    let h2=sg([['on','Ligada',true],['off','Desligada',false]],!!m.on);
@@ -405,6 +415,7 @@ document.addEventListener('click',async e=>{
     const m=b.id==='rmpin'?'Remover o PIN do painel?':b.id==='deffac'?'Voltar para a tela inicial de fábrica?':b.dataset.rm?'Excluir este item do papel de parede?':b.id==='rmlogo'?'Excluir o logo?':'Remover o ícone?';
     if(!await ask(m,b.id==='deffac'?'Voltar':b.id==='rmpin'?'Remover':'Excluir'))return;
   }
+  if(b.dataset.fa==='redirect'){await api('/api/default?do=redirect',{method:'POST'});$('#msg').textContent='Olhe a tela da TV.';return}
   if(b.dataset.fa){const [k,v]=b.dataset.fa.split(':');C[k]=v==='1';touch();build();setTimeout(stFire,3500);return}
   if(b.dataset.mprm){if(!await ask('Excluir esta playlist?','Excluir'))return;C.musica.listas.splice(+b.dataset.mprm,1);touch();build();return}
   if(b.dataset.mu){
@@ -588,7 +599,7 @@ async function start(){
 (async()=>{
   try{
     const st=await(await fetch('/api/status',{headers:TOK?{'X-Token':TOK}:{}})).json();
-    PINSET=!!st.pinSet;A11Y=!!st.a11y;TGSET=!!st.tgSet;TGCFG=!!st.tgCfg;
+    PINSET=!!st.pinSet;A11Y=!!st.a11y;REDIR=st.redir|0;FIRE=!!st.fire;TGSET=!!st.tgSet;TGCFG=!!st.tgCfg;
     if(st.pinSet&&!st.auth){showLock(st.brand);return}
   }catch(e){}
   await start();

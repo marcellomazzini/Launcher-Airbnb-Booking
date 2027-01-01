@@ -121,6 +121,29 @@ Gere o APK novo (Build) e instale por cima do anterior. As configurações e fot
 - PIN do anfitrião (4 números): protege só o botão de ajustes do launcher e o painel. Wi-Fi e Configurações do Android ficam livres.
   Se esquecer o PIN: Configurações do Android > Apps > este app > Limpar dados.
 
+## Fire TV: botão Home pelo Home Redirect
+A Fire TV não deixa trocar o launcher padrão. Para o botão Home abrir a Tela de Boas-Vindas, use o [Home Redirect](https://github.com/Home-Redirect/firetv-home-redirect), grátis e de código aberto ([baixar o APK](https://github.com/Home-Redirect/firetv-home-redirect/releases/latest/download/home-redirect.apk)):
+
+1. Ligue a Depuração ADB: Configurações, Minha Fire TV, Opções do desenvolvedor.
+2. No app Downloader, digite o código `7857609` e instale o Home Redirect.
+3. Abra o Home Redirect, escolha **Set up on this TV** e aceite as duas perguntas.
+4. Escolha a Tela de Boas-Vindas como destino.
+5. **Reinicie a TV** (Configurações, Minha Fire TV, Reiniciar). Sem reiniciar, o botão Home pode continuar abrindo a tela da Amazon.
+
+Pelo computador, no lugar do passo 3:
+
+```
+adb connect IP-DA-TV:5555
+adb shell "content read --uri content://app.homeredirect.tv/setup | sh"
+adb reboot
+```
+
+O painel (aba Configuração, cartão Amazon Fire TV) mostra se falta instalar, falta ligar ou já está ligado, e tem um botão que abre o Home Redirect na TV.
+
+O [**Instant Home**](https://github.com/Home-Redirect/firetv-home-redirect#instant-home) faz parte do Home Redirect e tira a tela preta ou o logo que aparece na troca. Para ligar, abra "Instant Home" no Home Redirect e aceite as duas perguntas da TV (precisa da Depuração ADB ligada).
+
+Este app também tem um serviço próprio para o botão Home (acessibilidade, liberado por `WRITE_SECURE_SETTINGS`). Com o Home Redirect instalado, esse serviço se desliga sozinho, para os dois não disputarem o botão.
+
 ## Recuperar o PIN pelo Telegram (passo a passo)
 O app não guarda o PIN de forma legível. Se você esquecer, a TV gera um PIN novo e envia para o seu Telegram.
 
